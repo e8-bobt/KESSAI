@@ -1,0 +1,3802 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#3D5919" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="KEßAI" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>KEßAI — Monthly Expense &amp; Savings Tracker | eleventh8™</title>
+
+  <!-- Google Fonts: Be Vietnam Pro & Hammersmith One -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Hammersmith+One&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- SheetJS for Multi-sheet Excel (.xlsx) Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            e8: {
+              bg: '#F8F9F0',
+              green: '#3D5919',
+              orange: '#FF751F',
+              greenSoft: '#EBF0E1',
+              orangeSoft: '#FFF0E6'
+            }
+          },
+          fontFamily: {
+            display: ['"Hammersmith One"', 'sans-serif'],
+            sans: ['"Be Vietnam Pro"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --e8-bg: #F8F9F0;
+      --e8-green: #3D5919;
+      --e8-orange: #FF751F;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--e8-bg);
+      color: var(--e8-green);
+      font-family: 'Be Vietnam Pro', sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* English UI uses Hammersmith One; Vietnamese UI uses Be Vietnam Pro for full diacritic support */
+    html[lang="en"] body,
+    html[lang="en"] .e8-btn,
+    html[lang="en"] .e8-input {
+      font-family: 'Hammersmith One', sans-serif;
+    }
+
+    html[lang="vi"] .font-display-num {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    html[lang="en"] .font-display-num {
+      font-family: 'Hammersmith One', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .font-brand-latin {
+      font-family: 'Hammersmith One', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Crisp ELEVENTH8 Editorial Borders (0px sharp radius) */
+    .e8-card {
+      background-color: #F8F9F0;
+      border: 1.5px solid #3D5919;
+      border-radius: 0px;
+    }
+
+    .e8-shadow {
+      box-shadow: 4px 4px 0px #3D5919;
+    }
+
+    .e8-shadow-orange {
+      box-shadow: 4px 4px 0px #FF751F;
+    }
+
+    .e8-btn {
+      border: 1.5px solid #3D5919;
+      border-radius: 0px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 600;
+      transition: all 0.12s ease;
+      cursor: pointer;
+    }
+
+    .e8-btn:active {
+      transform: translate(1px, 1px);
+    }
+
+    .e8-btn-primary {
+      background-color: #3D5919;
+      color: #F8F9F0;
+    }
+
+    .e8-btn-primary:hover {
+      background-color: #2f4613;
+    }
+
+    .e8-btn-accent {
+      background-color: #FF751F;
+      color: #F8F9F0;
+      border-color: #3D5919;
+    }
+
+    .e8-btn-accent:hover {
+      background-color: #e6610f;
+    }
+
+    .e8-btn-outline {
+      background-color: #F8F9F0;
+      color: #3D5919;
+    }
+
+    .e8-btn-outline:hover {
+      background-color: #EBF0E1;
+    }
+
+    .e8-input {
+      background-color: #F8F9F0;
+      border: 1.5px solid #3D5919;
+      border-radius: 0px;
+      color: #3D5919;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .e8-input:focus {
+      border-color: #FF751F;
+      background-color: #FFFFFF;
+    }
+
+    /* Hatched pattern for Savings outflow representation */
+    .bg-savings-hatch {
+      background-color: #F8F9F0;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #3D5919,
+        #3D5919 3px,
+        #F8F9F0 3px,
+        #F8F9F0 8px
+      );
+    }
+
+    .bg-savings-solid-hatch {
+      background-color: #3D5919;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #3D5919,
+        #3D5919 6px,
+        #537823 6px,
+        #537823 12px
+      );
+    }
+
+    .progress-bar-fill {
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+
+    .donut-slice {
+      transition: opacity 0.18s ease, stroke-width 0.18s ease;
+      cursor: pointer;
+    }
+
+    .donut-slice:hover {
+      opacity: 0.9;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F8F9F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3D5919;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-e8-orange selection:text-e8-bg">
+
+  <!-- TOP EDITORIAL HEADER -->
+  <header class="border-b-2 border-e8-green bg-e8-bg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      
+      <!-- Brand Identity: KEßAI Square Emblem SVG + Wordmark -->
+      <div class="flex items-center gap-3.5">
+        <button type="button" onclick="resetToDefaultMonth()" class="flex items-center gap-3.5 text-left group cursor-pointer focus:outline-none">
+          <!-- Primary Logo (KEßAI.png) -->
+          <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 border-[1.5px] border-e8-green shadow-[2px_2px_0px_#3D5919]">
+            <img src="icon-192.png" width="56" height="56" alt="KEßAI Logo" class="w-full h-full block" decoding="async" />
+          </div>
+
+          <div>
+            <div class="flex items-baseline gap-2">
+              <span class="font-brand-latin text-2xl sm:text-[1.8rem] leading-none tracking-tight text-e8-green group-hover:text-e8-orange transition-colors">
+                KEßAI
+              </span>
+            </div>
+            <p id="header-subtitle" class="text-xs font-bold uppercase tracking-wider text-e8-green/80 mt-1">
+              HIỂU TIỀN CỦA BẠN
+            </p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Right Header Controls: Language Switcher [ VI | EN ] + Custom Localized Month Selector + Budget Target -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        
+        <!-- Live Language Switcher [ VI | EN ] -->
+        <div class="inline-flex border-[1.5px] border-e8-green bg-e8-bg" role="group" aria-label="Language Switcher">
+          <button
+            type="button"
+            id="lang-btn-vi"
+            onclick="setLanguage('vi')"
+            class="font-display-num px-3 py-1.5 text-xs tracking-wider bg-e8-green text-e8-bg cursor-pointer"
+          >
+            VI
+          </button>
+          <button
+            type="button"
+            id="lang-btn-en"
+            onclick="setLanguage('en')"
+            class="font-display-num px-3 py-1.5 text-xs tracking-wider bg-e8-bg text-e8-green hover:bg-e8-greenSoft cursor-pointer border-l-[1.5px] border-e8-green"
+          >
+            EN
+          </button>
+        </div>
+
+        <!-- Custom Localized Month Selector (◀ | ■ THÁNG 12 / 2026 | ▶) -->
+        <div class="relative" id="month-picker-wrapper">
+          <div class="inline-flex items-stretch border-[1.5px] border-e8-green bg-e8-bg">
+            <button
+              type="button"
+              onclick="shiftSelectedMonth(-1)"
+              class="px-2.5 py-1.5 hover:bg-e8-greenSoft text-e8-green transition-colors cursor-pointer flex items-center justify-center"
+              aria-label="Previous Month"
+            >
+              <span class="font-display-num text-[10px]">◀</span>
+            </button>
+
+            <div class="w-[1.5px] bg-e8-green"></div>
+
+            <button
+              type="button"
+              onclick="toggleMonthDropdown()"
+              class="flex items-center justify-center hover:bg-e8-greenSoft/70 px-3.5 py-1.5 cursor-pointer transition-colors"
+              aria-haspopup="true"
+              aria-expanded="false"
+              id="month-picker-trigger"
+            >
+              <span class="w-2 h-2 bg-e8-orange inline-block mr-2.5 shrink-0"></span>
+              <span id="month-display-text" class="text-xs sm:text-sm font-bold uppercase tracking-wider text-e8-green whitespace-nowrap">
+                THÁNG 12 / 2026
+              </span>
+            </button>
+
+            <div class="w-[1.5px] bg-e8-green"></div>
+
+            <button
+              type="button"
+              onclick="shiftSelectedMonth(1)"
+              class="px-2.5 py-1.5 hover:bg-e8-greenSoft text-e8-green transition-colors cursor-pointer flex items-center justify-center"
+              aria-label="Next Month"
+            >
+              <span class="font-display-num text-[10px]">▶</span>
+            </button>
+          </div>
+
+          <!-- Localized Month & Year Grid Popover -->
+          <div
+            id="month-dropdown-panel"
+            class="hidden absolute right-0 mt-1.5 w-64 e8-card e8-shadow bg-e8-bg p-3 z-40"
+          >
+            <div class="flex items-center justify-between border-b-[1.5px] border-e8-green pb-2 mb-2.5">
+              <button
+                type="button"
+                onclick="shiftPickerYear(-1)"
+                class="e8-btn e8-btn-outline font-display-num px-2 py-0.5 text-xs"
+                title="Previous Year"
+              >
+                ◀
+              </button>
+              <span id="picker-year-label" class="font-display-num text-sm text-e8-green">2026</span>
+              <button
+                type="button"
+                onclick="shiftPickerYear(1)"
+                class="e8-btn e8-btn-outline font-display-num px-2 py-0.5 text-xs"
+                title="Next Year"
+              >
+                ▶
+              </button>
+            </div>
+            <div id="picker-months-grid" class="grid grid-cols-3 gap-1.5">
+              <!-- Rendered dynamically in VI / EN -->
+            </div>
+          </div>
+          <input type="hidden" id="month-picker" value="" />
+        </div>
+
+        <!-- Edit Monthly Spending Budget Target -->
+        <button
+          type="button"
+          onclick="openBudgetModal()"
+          class="e8-btn e8-btn-primary px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5"
+        >
+          <span id="btn-budget-label">Ngân sách</span>
+          <span class="text-e8-orange">✎</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APPLICATION CONTAINER -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-grow">
+
+    <!-- MAIN NAVIGATION TABS & QUICK EXPORT -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b-[1.5px] border-e8-green">
+      <div class="flex flex-wrap items-center gap-2.5" role="tablist">
+        <button
+          type="button"
+          id="nav-tab-ledger"
+          role="tab"
+          aria-selected="true"
+          onclick="switchTab('ledger')"
+          class="e8-btn px-4 py-2.5 text-xs sm:text-sm flex items-center gap-2 bg-e8-green text-e8-bg e8-shadow-orange"
+        >
+          <span class="font-display-num text-xs px-1.5 py-0.5 bg-e8-orange text-e8-bg">01</span>
+          <span id="tab-label-ledger">Sổ chi tiêu &amp; Tiết kiệm</span>
+        </button>
+
+        <button
+          type="button"
+          id="nav-tab-analytics"
+          role="tab"
+          aria-selected="false"
+          onclick="switchTab('analytics')"
+          class="e8-btn e8-btn-outline px-4 py-2.5 text-xs sm:text-sm flex items-center gap-2"
+        >
+          <span class="font-display-num text-xs px-1.5 py-0.5 bg-e8-orange text-e8-bg">02</span>
+          <span id="tab-label-analytics">Phân tích đồ họa</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 1: EXPENSE & SAVINGS LEDGER                                         -->
+    <!-- ======================================================================= -->
+    <section id="panel-ledger" role="tabpanel" class="space-y-6">
+
+      <!-- 4 CRISP BORDERED KPI SUMMARY CARDS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        
+        <!-- KPI 1: Total Spending vs Budget Progress Bar -->
+        <div class="e8-card e8-shadow p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span id="kpi1-title" class="text-xs font-bold uppercase tracking-wider text-e8-green/80">Tổng chi tiêu</span>
+              <span id="kpi1-pct-badge" class="font-display-num text-xs px-1.5 py-0.5 bg-e8-green text-e8-bg">0%</span>
+            </div>
+            <div id="kpi1-amount" class="font-display-num text-2xl sm:text-[1.65rem] text-e8-orange leading-tight my-1 break-words">
+              0 ₫
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-e8-green/25">
+            <div class="flex justify-between text-[11px] font-medium mb-1">
+              <span id="kpi1-budget-label">Ngân sách:</span>
+              <span id="kpi1-budget-val" class="font-display-num">0 ₫</span>
+            </div>
+            <div class="w-full h-3.5 border-[1.5px] border-e8-green bg-e8-bg p-0.5">
+              <div id="kpi1-progress-bar" class="h-full bg-e8-green progress-bar-fill" style="width: 0%;"></div>
+            </div>
+            <div id="kpi1-remaining-text" class="text-[11px] mt-1.5 text-e8-green/80 font-medium">
+              Còn lại: 0 ₫
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI 2: Cash -->
+        <div class="e8-card e8-shadow p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span id="kpi2-title" class="text-xs font-bold uppercase tracking-wider text-e8-green/80">Tiền mặt (Cash)</span>
+              <span id="kpi2-share-badge" class="font-display-num text-xs px-1.5 py-0.5 bg-e8-green text-e8-bg">0%</span>
+            </div>
+            <div id="kpi2-amount" class="font-display-num text-2xl sm:text-[1.65rem] text-e8-green leading-tight my-1 break-words">
+              0 ₫
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-e8-green/25 flex items-center justify-between text-[11px]">
+            <span id="kpi2-sub" class="text-e8-green/80 font-medium">Tỷ trọng tổng dòng tiền</span>
+            <span id="kpi2-count" class="font-display-num font-bold text-e8-green">0 GD</span>
+          </div>
+        </div>
+
+        <!-- KPI 3: Cashless with Mini Breakdown (Transfer / QR / Card) -->
+        <div class="e8-card e8-shadow p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span id="kpi3-title" class="text-xs font-bold uppercase tracking-wider text-e8-green/80">Không tiền mặt (Cashless)</span>
+              <span id="kpi3-share-badge" class="font-display-num text-xs px-1.5 py-0.5 bg-e8-orange text-e8-bg border border-e8-green">0%</span>
+            </div>
+            <div id="kpi3-amount" class="font-display-num text-2xl sm:text-[1.65rem] text-e8-orange leading-tight my-1 break-words">
+              0 ₫
+            </div>
+          </div>
+          <!-- Mini Breakdown: Transfer / QR / Card -->
+          <div class="mt-3 pt-2.5 border-t border-e8-green/25 grid grid-cols-3 gap-1 text-[10px]">
+            <div class="bg-e8-orangeSoft/60 border border-e8-green/40 px-1.5 py-1">
+              <div class="font-display-num text-e8-green/75">TRANSFER</div>
+              <div id="kpi3-transfer" class="font-display-num text-e8-green truncate">0 ₫</div>
+            </div>
+            <div class="bg-e8-orangeSoft/60 border border-e8-green/40 px-1.5 py-1">
+              <div class="font-display-num text-e8-green/75">QR</div>
+              <div id="kpi3-qr" class="font-display-num text-e8-green truncate">0 ₫</div>
+            </div>
+            <div class="bg-e8-orangeSoft/60 border border-e8-green/40 px-1.5 py-1">
+              <div class="font-display-num text-e8-green/75">CARD</div>
+              <div id="kpi3-card" class="font-display-num text-e8-green truncate">0 ₫</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI 4: Savings in Accented Highlight -->
+        <div class="e8-card e8-shadow-orange p-4 sm:p-5 bg-e8-greenSoft/75 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span id="kpi4-title" class="text-xs font-bold uppercase tracking-wider text-e8-green">Tiền gửi tiết kiệm</span>
+              <span id="kpi4-share-badge" class="font-display-num text-xs px-1.5 py-0.5 bg-savings-solid-hatch text-e8-bg border border-e8-green">0%</span>
+            </div>
+            <div id="kpi4-amount" class="font-display-num text-2xl sm:text-[1.65rem] text-e8-green leading-tight my-1 break-words">
+              0 ₫
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-e8-green/30 flex items-center justify-between text-[11px]">
+            <span id="kpi4-sub" class="font-semibold text-e8-green">Tích lũy tài sản tháng</span>
+            <span id="kpi4-count" class="font-display-num font-bold text-e8-orange">0 GD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-SEGMENT PROPORTIONAL OUTFLOW BAR -->
+      <div class="e8-card e8-shadow p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span id="outflow-bar-heading" class="text-xs font-bold uppercase tracking-wider">
+            Cơ cấu tổng dòng tiền (Cash · Cashless · Savings)
+          </span>
+          <div class="flex flex-wrap items-center gap-4 text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 bg-e8-green border border-e8-green inline-block"></span>
+              <span id="legend-outflow-cash">Cash: 0%</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 bg-e8-orange border border-e8-green inline-block"></span>
+              <span id="legend-outflow-cashless">Cashless: 0%</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 bg-savings-solid-hatch border border-e8-green inline-block"></span>
+              <span id="legend-outflow-savings">Savings: 0%</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- 3-Segment Bar -->
+        <div class="w-full h-7 border-[1.5px] border-e8-green bg-e8-bg flex overflow-hidden">
+          <div id="seg-bar-cash" class="h-full bg-e8-green progress-bar-fill flex items-center justify-center font-display-num text-[11px] text-e8-bg overflow-hidden whitespace-nowrap" style="width: 34%;"></div>
+          <div id="seg-bar-cashless" class="h-full bg-e8-orange progress-bar-fill flex items-center justify-center font-display-num text-[11px] text-e8-bg overflow-hidden whitespace-nowrap border-l border-e8-green" style="width: 33%;"></div>
+          <div id="seg-bar-savings" class="h-full bg-savings-solid-hatch progress-bar-fill flex items-center justify-center font-display-num text-[11px] text-e8-bg overflow-hidden whitespace-nowrap border-l border-e8-green" style="width: 33%;"></div>
+        </div>
+      </div>
+
+      <!-- ADD / EDIT FORM (LEFT) + LEDGER LIST (RIGHT) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT: Add / Edit Transaction Form (4 Cols) -->
+        <div class="lg:col-span-4 e8-card e8-shadow p-5 sm:p-6 lg:sticky lg:top-24">
+          <div class="flex items-center justify-between border-b-[1.5px] border-e8-green pb-3 mb-4">
+            <h2 id="form-section-title" class="text-xs sm:text-sm font-bold uppercase tracking-wider">
+              01 / Ghi nhận giao dịch mới
+            </h2>
+            <button type="button" id="btn-cancel-edit" onclick="cancelEdit()" class="hidden text-xs font-bold underline text-e8-orange hover:text-e8-green cursor-pointer">
+              Hủy sửa
+            </button>
+          </div>
+
+          <form id="tx-form" class="space-y-4" novalidate>
+            <input type="hidden" id="tx-edit-id" value="" />
+
+            <!-- Title / Description -->
+            <div>
+              <label for="tx-title" id="label-tx-title" class="block text-xs font-bold mb-1">
+                Nội dung giao dịch <span class="text-e8-orange">*</span>
+              </label>
+              <input
+                type="text"
+                id="tx-title"
+                class="e8-input w-full px-3 py-2.5 text-sm"
+                placeholder="VD: Cà phê sáng, Gửi tiết kiệm..."
+                required
+              />
+            </div>
+
+            <!-- Amount (VND) -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="tx-amount" id="label-tx-amount" class="block text-xs font-bold">
+                  Số tiền (VND) <span class="text-e8-orange">*</span>
+                </label>
+                <div class="flex gap-1">
+                  <button type="button" onclick="bumpAmount(50000)" class="font-display-num text-[10px] px-1.5 py-0.5 border border-e8-green hover:bg-e8-green hover:text-e8-bg cursor-pointer">+50k</button>
+                  <button type="button" onclick="bumpAmount(200000)" class="font-display-num text-[10px] px-1.5 py-0.5 border border-e8-green hover:bg-e8-green hover:text-e8-bg cursor-pointer">+200k</button>
+                  <button type="button" onclick="bumpAmount(1000000)" class="font-display-num text-[10px] px-1.5 py-0.5 border border-e8-green hover:bg-e8-green hover:text-e8-bg cursor-pointer">+1M</button>
+                </div>
+              </div>
+              <div class="relative">
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="tx-amount"
+                  class="e8-input font-display-num w-full px-3 py-2.5 pr-12 text-lg text-e8-orange"
+                  placeholder="0"
+                  required
+                />
+                <span class="font-display-num absolute right-3 top-1/2 -translate-y-1/2 text-xs text-e8-green/70 pointer-events-none">VND</span>
+              </div>
+            </div>
+
+            <!-- Date & Category -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="tx-date" id="label-tx-date" class="block text-xs font-bold mb-1">
+                  Ngày <span class="text-e8-orange">*</span>
+                </label>
+                <input
+                  type="date"
+                  id="tx-date"
+                  class="e8-input font-display-num w-full px-3 py-2 text-sm"
+                  required
+                />
+              </div>
+
+              <div>
+                <label for="tx-category" id="label-tx-category" class="block text-xs font-bold mb-1">
+                  Danh mục
+                </label>
+                <select id="tx-category" class="e8-input w-full px-3 py-2 text-sm font-medium">
+                  <!-- Options populated dynamically based on language -->
+                </select>
+              </div>
+            </div>
+
+            <!-- 5 Crisp Allocation / Payment Tag Buttons -->
+            <div>
+              <label id="label-tx-method" class="block text-xs font-bold mb-2">
+                Phân loại thanh toán &amp; dòng tiền <span class="text-e8-orange">*</span>
+              </label>
+
+              <div class="border-[1.5px] border-e8-green p-3 bg-e8-bg space-y-2.5">
+                <!-- 1. Cash -->
+                <button
+                  type="button"
+                  data-method="cash"
+                  onclick="selectMethodTag('cash')"
+                  class="tag-selector-btn w-full py-2 px-3 border-[1.5px] border-e8-green text-left text-xs flex items-center justify-between cursor-pointer"
+                >
+                  <span id="tag-btn-cash" class="font-bold">Cash · Tiền mặt</span>
+                  <span class="font-display-num text-[10px] opacity-80">CASH</span>
+                </button>
+
+                <!-- 2-4. Cashless Sub-tags -->
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button
+                    type="button"
+                    data-method="transfer"
+                    onclick="selectMethodTag('transfer')"
+                    class="tag-selector-btn py-2 px-1.5 border-[1.5px] border-e8-green text-center flex flex-col items-center justify-center cursor-pointer"
+                  >
+                    <span class="font-display-num text-xs">TRANSFER</span>
+                    <span id="tag-btn-transfer" class="text-[10px] mt-0.5">Chuyển khoản</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-method="qr"
+                    onclick="selectMethodTag('qr')"
+                    class="tag-selector-btn py-2 px-1.5 border-[1.5px] border-e8-green text-center flex flex-col items-center justify-center cursor-pointer"
+                  >
+                    <span class="font-display-num text-xs">QR</span>
+                    <span id="tag-btn-qr" class="text-[10px] mt-0.5">Quét QR</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-method="card"
+                    onclick="selectMethodTag('card')"
+                    class="tag-selector-btn py-2 px-1.5 border-[1.5px] border-e8-green text-center flex flex-col items-center justify-center cursor-pointer"
+                  >
+                    <span class="font-display-num text-xs">CARD</span>
+                    <span id="tag-btn-card" class="text-[10px] mt-0.5">Thẻ (Card)</span>
+                  </button>
+                </div>
+
+                <!-- 5. Savings -->
+                <button
+                  type="button"
+                  data-method="savings"
+                  onclick="selectMethodTag('savings')"
+                  class="tag-selector-btn w-full py-2 px-3 border-[1.5px] border-e8-green text-left text-xs flex items-center justify-between cursor-pointer"
+                >
+                  <span id="tag-btn-savings" class="font-bold">Savings · Gửi tiết kiệm</span>
+                  <span class="font-display-num text-[10px] opacity-80">SAVINGS</span>
+                </button>
+              </div>
+              <input type="hidden" id="tx-method" value="qr" />
+            </div>
+
+            <button
+              type="submit"
+              id="btn-submit-tx"
+              class="e8-btn e8-btn-accent w-full py-3 px-4 text-xs sm:text-sm uppercase tracking-wider"
+            >
+              + Lưu giao dịch
+            </button>
+          </form>
+        </div>
+
+        <!-- RIGHT: Filter Bar & Transaction Ledger Table / List (8 Cols) -->
+        <div class="lg:col-span-8 e8-card e8-shadow p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b-[1.5px] border-e8-green pb-3 mb-4">
+            <div>
+              <h2 id="ledger-section-title" class="text-xs sm:text-sm font-bold uppercase tracking-wider">
+                02 / Nhật ký giao dịch trong tháng
+              </h2>
+              <p id="ledger-filter-summary" class="text-xs text-e8-green/75 mt-0.5">
+                Hiển thị tất cả giao dịch
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onclick="confirmClearMonth()"
+              id="btn-clear-month"
+              class="e8-btn e8-btn-outline px-2.5 py-1.5 text-xs text-e8-orange hover:bg-e8-orange hover:text-e8-bg"
+            >
+              Xóa tháng này
+            </button>
+          </div>
+
+          <!-- Filter Tag Pills + Search Input -->
+          <div class="space-y-3 mb-4">
+            <div class="flex flex-wrap items-center gap-1.5" id="filter-pills-container">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-7">
+                <input
+                  type="text"
+                  id="ledger-search"
+                  class="e8-input w-full px-3 py-2 text-xs sm:text-sm"
+                  placeholder="Tìm kiếm nội dung hoặc danh mục..."
+                />
+              </div>
+              <div class="sm:col-span-5">
+                <select id="ledger-category-filter" class="e8-input w-full px-3 py-2 text-xs sm:text-sm font-medium">
+                  <!-- Options rendered dynamically -->
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filtered Subtotal Strip -->
+          <div class="bg-e8-greenSoft border-[1.5px] border-e8-green px-4 py-2.5 mb-4 flex items-center justify-between text-xs sm:text-sm">
+            <span id="filtered-subtotal-label" class="font-bold">Tổng theo bộ lọc hiện tại:</span>
+            <span id="filtered-subtotal-val" class="font-display-num text-base sm:text-lg text-e8-orange">0 ₫</span>
+          </div>
+
+          <!-- Transaction List -->
+          <div id="ledger-rows" class="divide-y-[1.5px] divide-e8-green/25 border-t-[1.5px] border-b-[1.5px] border-e8-green">
+            <!-- Rows rendered dynamically -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="ledger-empty" class="hidden py-12 px-4 text-center border-b-[1.5px] border-e8-green">
+            <div class="font-display-num inline-block border-[1.5px] border-e8-green px-3 py-1 text-xs uppercase tracking-widest mb-3 text-e8-orange">
+              NO RECORDS
+            </div>
+            <p id="empty-state-title" class="text-sm sm:text-base font-bold text-e8-green mb-1">
+              Chưa có giao dịch nào trong tháng này.
+            </p>
+            <p id="empty-state-sub" class="text-xs text-e8-green/75">
+              Hãy thêm khoản chi hoặc tiền gửi tiết kiệm ở biểu mẫu bên cạnh.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 2: VISUAL ANALYTICS & SAVINGS ADVISOR                               -->
+    <!-- ======================================================================= -->
+    <section id="panel-analytics" role="tabpanel" class="hidden space-y-6">
+
+      <!-- Analytics Header with Second KEßAI Square Emblem (KEßAI (4).png style) & Excel Export -->
+      <div class="e8-card e8-shadow p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div class="flex items-center gap-4">
+          <!-- Analytics icon (KEßAI (4).png) -->
+          <div class="w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 border-[1.5px] border-e8-green shadow-[3px_3px_0px_#FF751F]">
+            <img src="analytics-icon.png" width="72" height="72" alt="KEßAI Analytics" class="w-full h-full block" decoding="async" />
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-display-num text-xs px-2 py-0.5 bg-e8-green text-e8-bg uppercase tracking-wider">ANALYTICS</span>
+              <span id="analytics-month-tag" class="font-display-num text-xs px-2 py-0.5 bg-e8-orange text-e8-bg uppercase"> </span>
+            </div>
+            <h2 id="analytics-main-title" class="text-lg sm:text-xl font-bold text-e8-green mt-1.5">
+              Phân tích cơ cấu chi tiêu &amp; Cố vấn tiết kiệm (%)
+            </h2>
+            <p id="analytics-main-sub" class="text-xs sm:text-sm text-e8-green/75 mt-0.5">
+              Trực quan hóa tỷ trọng Cash, Cashless (Transfer, QR, Card), Savings và đề xuất phân bổ theo thu nhập.
+            </p>
+          </div>
+        </div>
+
+        <!-- Consolidated Export Analytics Dropdown Button (Excel .xlsx & CSV) -->
+        <div class="relative shrink-0" id="export-dropdown-wrapper">
+          <div class="inline-flex e8-shadow">
+            <button
+              type="button"
+              onclick="exportAnalyticsExcel()"
+              class="e8-btn e8-btn-accent px-4 py-3 text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 border-r-0"
+            >
+              <span class="font-display-num text-sm">⊞</span>
+              <span id="btn-export-excel-label">XUẤT PHÂN TÍCH</span>
+            </button>
+            <button
+              type="button"
+              id="export-dropdown-trigger"
+              onclick="toggleExportDropdown()"
+              aria-haspopup="true"
+              aria-expanded="false"
+              class="e8-btn e8-btn-accent px-2.5 py-3 text-xs flex items-center justify-center"
+            >
+              <span class="font-display-num text-[10px]">▼</span>
+            </button>
+          </div>
+
+          <div
+            id="export-dropdown-panel"
+            class="hidden absolute right-0 mt-1.5 w-60 e8-card e8-shadow bg-e8-bg z-40 divide-y-[1.5px] divide-e8-green"
+          >
+            <button
+              type="button"
+              onclick="closeExportDropdown(); exportAnalyticsExcel();"
+              class="w-full px-3.5 py-2.5 text-left hover:bg-e8-greenSoft transition-colors cursor-pointer flex items-center justify-between gap-2"
+            >
+              <div>
+                <div id="export-opt-xlsx-title" class="text-xs font-bold text-e8-green">Xuất báo cáo Excel</div>
+                <div id="export-opt-xlsx-sub" class="text-[10px] text-e8-green/75">Đầy đủ 4 bảng phân tích</div>
+              </div>
+              <span class="font-display-num text-[10px] px-1.5 py-0.5 bg-e8-green text-e8-bg">.XLSX</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="closeExportDropdown(); exportMonthCSV();"
+              class="w-full px-3.5 py-2.5 text-left hover:bg-e8-greenSoft transition-colors cursor-pointer flex items-center justify-between gap-2"
+            >
+              <div>
+                <div id="export-opt-csv-title" class="text-xs font-bold text-e8-green">Xuất nhật ký giao dịch</div>
+                <div id="export-opt-csv-sub" class="text-[10px] text-e8-green/75">Dữ liệu thô theo tháng</div>
+              </div>
+              <span class="font-display-num text-[10px] px-1.5 py-0.5 bg-e8-orange text-e8-bg border border-e8-green">.CSV</span>
+            </button>
+            <button type="button" onclick="closeExportDropdown(); exportFullBackup();" class="w-full px-3.5 py-2.5 text-left hover:bg-e8-greenSoft transition-colors cursor-pointer flex items-center justify-between gap-2">
+              <div><div class="text-xs font-bold text-e8-green">Full data backup / Sao lưu toàn bộ</div><div class="text-[10px] text-e8-green/75">Complete restorable data · JSON</div></div>
+              <span class="font-display-num text-[10px] px-1.5 py-0.5 bg-e8-green text-e8-bg">.JSON</span>
+            </button>
+            <button type="button" onclick="closeExportDropdown(); restoreRecoverySnapshot();" class="w-full px-3.5 py-2.5 text-left hover:bg-e8-greenSoft transition-colors cursor-pointer flex items-center justify-between gap-2">
+              <div><div class="text-xs font-bold text-e8-green">Recover local snapshot / Bản lưu gần nhất</div><div class="text-[10px] text-e8-green/75">Restore the last browser recovery point</div></div>
+              <span class="font-display-num text-[10px] px-1.5 py-0.5 bg-e8-green text-e8-bg">LOCAL</span>
+            </button>
+            <button type="button" onclick="closeExportDropdown(); document.getElementById('backup-restore-input').click();" class="w-full px-3.5 py-2.5 text-left hover:bg-e8-greenSoft transition-colors cursor-pointer flex items-center justify-between gap-2">
+              <div><div class="text-xs font-bold text-e8-green">Restore backup / Khôi phục</div><div class="text-[10px] text-e8-green/75">Restore from a KEßAI JSON file</div></div>
+              <span class="font-display-num text-[10px] px-1.5 py-0.5 bg-e8-orange text-e8-bg border border-e8-green">.JSON</span>
+            </button>
+          </div>
+        </div>
+        <input type="file" id="backup-restore-input" accept="application/json,.json" class="hidden" />
+      </div>
+
+      <!-- MONTHLY INCOME INPUT & SAVINGS ADVISOR PANEL -->
+      <div class="e8-card e8-shadow p-5 sm:p-6 space-y-5">
+        <div class="border-b-[1.5px] border-e8-green pb-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display-num text-xs px-2 py-0.5 bg-e8-orange text-e8-bg uppercase">SAVINGS ADVISOR</span>
+              <h3 id="advisor-heading" class="text-xs sm:text-sm font-bold uppercase tracking-wider">
+                Thu nhập hàng tháng &amp; Đề xuất gửi tiết kiệm
+              </h3>
+            </div>
+            <p id="advisor-sub" class="text-xs text-e8-green/75 mt-1">
+              Nhập mức thu nhập thực nhận trong tháng để tính toán khoản dư khả dụng và 3 phương án tiết kiệm thông minh.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="toggleIncomeBox()"
+            id="btn-toggle-income"
+            class="e8-btn e8-btn-primary px-4 py-2 text-xs sm:text-sm"
+          >
+            + Nhập thu nhập tháng
+          </button>
+        </div>
+
+        <!-- Inline Income Input Form -->
+        <div id="income-input-box" class="border-[1.5px] border-e8-green bg-e8-greenSoft/70 p-4">
+          <form id="income-form" class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="flex-grow">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label for="income-input" id="label-monthly-income" class="text-xs font-bold">
+                  Thu nhập hàng tháng (VND)
+                </label>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="applyIncomePreset(15000000)" class="font-display-num text-[11px] px-2 py-0.5 border border-e8-green bg-e8-bg hover:bg-e8-green hover:text-e8-bg cursor-pointer">15M</button>
+                  <button type="button" onclick="applyIncomePreset(25000000)" class="font-display-num text-[11px] px-2 py-0.5 border border-e8-green bg-e8-bg hover:bg-e8-green hover:text-e8-bg cursor-pointer">25M</button>
+                  <button type="button" onclick="applyIncomePreset(35000000)" class="font-display-num text-[11px] px-2 py-0.5 border border-e8-green bg-e8-bg hover:bg-e8-green hover:text-e8-bg cursor-pointer">35M</button>
+                  <button type="button" onclick="applyIncomePreset(50000000)" class="font-display-num text-[11px] px-2 py-0.5 border border-e8-green bg-e8-bg hover:bg-e8-green hover:text-e8-bg cursor-pointer">50M</button>
+                </div>
+              </div>
+              <div class="relative">
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="income-input"
+                  class="e8-input font-display-num w-full px-3.5 py-2.5 pr-14 text-lg sm:text-xl text-e8-orange bg-e8-bg"
+                  placeholder="25.000.000"
+                />
+                <span class="font-display-num absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-e8-green/75 pointer-events-none">VND</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="submit" id="btn-save-income" class="e8-btn e8-btn-primary px-5 py-2.5 text-xs sm:text-sm">
+                Lưu thu nhập
+              </button>
+              <button type="button" onclick="clearMonthIncome()" id="btn-reset-income" class="e8-btn e8-btn-outline px-3 py-2.5 text-xs">
+                Đặt lại
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Empty Income Prompt -->
+        <div id="income-empty-state" class="border border-dashed border-e8-green p-4 text-center bg-e8-bg">
+          <p id="income-empty-text" class="text-xs sm:text-sm font-medium text-e8-green">
+            Chưa thiết lập thu nhập cho tháng này. Hãy nhập mức thu nhập ở khung trên để nhận 3 đề xuất trích lập tiết kiệm.
+          </p>
+        </div>
+
+        <!-- Cash Flow Balance + 3 Smart Savings Recommendations -->
+        <div id="advisor-results-panel" class="hidden space-y-5">
+          <!-- 4 Cash Flow Summary Boxes -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="border-[1.5px] border-e8-green p-3 bg-e8-bg">
+              <div id="cf-label-income" class="text-[11px] font-bold text-e8-green/75">Thu nhập tháng</div>
+              <div id="cf-val-income" class="font-display-num text-base sm:text-lg text-e8-green mt-0.5 truncate">0 ₫</div>
+              <div id="cf-sub-income" class="text-[11px] text-e8-green/70 mt-1">100% nguồn thu</div>
+            </div>
+
+            <div class="border-[1.5px] border-e8-green p-3 bg-e8-bg">
+              <div id="cf-label-spending" class="text-[11px] font-bold text-e8-green/75">Tổng chi tiêu</div>
+              <div id="cf-val-spending" class="font-display-num text-base sm:text-lg text-e8-orange mt-0.5 truncate">0 ₫</div>
+              <div id="cf-sub-spending" class="text-[11px] text-e8-green/70 mt-1">0% thu nhập</div>
+            </div>
+
+            <div class="border-[1.5px] border-e8-green p-3 bg-e8-greenSoft/75">
+              <div id="cf-label-savings" class="text-[11px] font-bold text-e8-green">Tiết kiệm hiện tại</div>
+              <div id="cf-val-savings" class="font-display-num text-base sm:text-lg text-e8-green mt-0.5 truncate">0 ₫</div>
+              <div id="cf-sub-savings" class="text-[11px] text-e8-green/80 mt-1">0% thu nhập</div>
+            </div>
+
+            <div class="border-[1.5px] border-e8-green p-3 bg-e8-bg">
+              <div id="cf-label-surplus" class="text-[11px] font-bold text-e8-green/75">Khoản dư khả dụng</div>
+              <div id="cf-val-surplus" class="font-display-num text-base sm:text-lg text-e8-green mt-0.5 truncate">0 ₫</div>
+              <div id="cf-sub-surplus" class="text-[11px] text-e8-green/70 mt-1">Thu nhập - Chi tiêu</div>
+            </div>
+          </div>
+
+          <!-- 3 Smart Savings Recommendation Cards -->
+          <div id="savings-plans-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Visual Comparison Bar: Actual Savings Rate vs 20% Benchmark -->
+          <div class="border-[1.5px] border-e8-green p-4 bg-e8-bg space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="benchmark-bar-title" class="font-bold">Tiến độ tiết kiệm thực tế so với mốc chuẩn 20% thu nhập</span>
+              <span id="benchmark-bar-ratio" class="font-display-num font-bold text-e8-orange">0.0% / 20.0%</span>
+            </div>
+            <div class="w-full h-5 border-[1.5px] border-e8-green bg-e8-bg p-0.5">
+              <div id="benchmark-bar-fill" class="h-full bg-savings-solid-hatch progress-bar-fill" style="width: 0%;"></div>
+            </div>
+            <p id="advisor-feedback-text" class="text-xs sm:text-sm text-e8-green pt-1 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 FINANCIAL HEALTH METRICS CARDS -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="e8-card e8-shadow p-4 sm:p-5">
+          <div id="fh-label-1" class="text-xs font-bold uppercase text-e8-green/75">Tỷ lệ tiết kiệm</div>
+          <div id="fh-val-1" class="font-display-num text-2xl sm:text-3xl text-e8-green my-1.5">0.0%</div>
+          <div id="fh-sub-1" class="text-[11px] text-e8-green/75">Savings / Tổng dòng tiền</div>
+        </div>
+
+        <div class="e8-card e8-shadow p-4 sm:p-5">
+          <div id="fh-label-2" class="text-xs font-bold uppercase text-e8-green/75">Tỷ lệ Cashless</div>
+          <div id="fh-val-2" class="font-display-num text-2xl sm:text-3xl text-e8-orange my-1.5">0.0%</div>
+          <div id="fh-sub-2" class="text-[11px] text-e8-green/75">Cashless / Tổng chi tiêu</div>
+        </div>
+
+        <div class="e8-card e8-shadow p-4 sm:p-5">
+          <div id="fh-label-3" class="text-xs font-bold uppercase text-e8-green/75">Sử dụng ngân sách</div>
+          <div id="fh-val-3" class="font-display-num text-2xl sm:text-3xl text-e8-green my-1.5">0.0%</div>
+          <div id="fh-sub-3" class="text-[11px] text-e8-green/75">Chi tiêu / Ngân sách tháng</div>
+        </div>
+
+        <div class="e8-card e8-shadow p-4 sm:p-5">
+          <div id="fh-label-4" class="text-xs font-bold uppercase text-e8-green/75">Chi tiêu TB / ngày</div>
+          <div id="fh-val-4" class="font-display-num text-xl sm:text-2xl text-e8-green my-1.5 truncate">0 ₫</div>
+          <div id="fh-sub-4" class="text-[11px] text-e8-green/75">Bình quân ngày trong tháng</div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE SVG DONUT CHART & CATEGORY % RANKING HORIZONTAL BAR CHART -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Interactive SVG Donut Chart (6 Cols) -->
+        <div class="lg:col-span-6 e8-card e8-shadow p-5 sm:p-6 flex flex-col justify-between">
+          <div class="border-b-[1.5px] border-e8-green pb-3 mb-5 flex items-center justify-between gap-2">
+            <h3 id="donut-section-title" class="text-xs sm:text-sm font-bold uppercase tracking-wider">
+              Tỷ trọng % Cash · Cashless · Savings
+            </h3>
+            <span id="donut-hint" class="text-[11px] text-e8-green/75">Di chuột hoặc chạm vào biểu đồ</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-6 my-auto py-2">
+            <div class="relative w-56 h-56 sm:w-60 sm:h-60 shrink-0">
+              <svg viewBox="0 0 240 240" class="w-full h-full -rotate-90 overflow-visible">
+                <circle cx="120" cy="120" r="84" fill="none" stroke="#EBF0E1" stroke-width="34" />
+                <g id="donut-slices-group"></g>
+              </svg>
+
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 pointer-events-none">
+                <span id="donut-center-title" class="text-[10px] font-bold uppercase tracking-wider text-e8-green/75">
+                  TỔNG DÒNG TIỀN
+                </span>
+                <span id="donut-center-pct" class="font-display-num text-2xl sm:text-3xl text-e8-orange leading-tight mt-0.5">
+                  100%
+                </span>
+                <span id="donut-center-val" class="font-display-num text-xs text-e8-green mt-0.5 truncate max-w-[135px]">
+                  0 ₫
+                </span>
+              </div>
+            </div>
+
+            <!-- Interactive Legend -->
+            <div id="donut-legend" class="w-full space-y-2">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Category % Ranking Horizontal Bar Chart (6 Cols) -->
+        <div class="lg:col-span-6 e8-card e8-shadow p-5 sm:p-6 flex flex-col justify-between">
+          <div class="border-b-[1.5px] border-e8-green pb-3 mb-5 flex items-center justify-between gap-2">
+            <h3 id="cat-ranking-title" class="text-xs sm:text-sm font-bold uppercase tracking-wider">
+              Xếp hạng % theo danh mục
+            </h3>
+            <span id="cat-ranking-badge" class="font-display-num text-xs px-2 py-0.5 border border-e8-green">8 CATEGORIES</span>
+          </div>
+
+          <div id="category-ranking-bars" class="space-y-3.5 my-auto">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- YEAR-TO-DATE / FULL-YEAR SUMMARY SECTION -->
+      <div class="e8-card e8-shadow p-5 sm:p-6 space-y-5">
+        <div class="border-b-[1.5px] border-e8-green pb-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="ytd-badge" class="font-display-num text-xs px-2 py-0.5 bg-e8-green text-e8-bg uppercase tracking-wider">YTD · 2026</span>
+              <h3 id="ytd-heading" class="text-xs sm:text-sm font-bold uppercase tracking-wider">
+                Tổng kết từ đầu năm tới hiện tại / Cả năm
+              </h3>
+            </div>
+            <p id="ytd-sub" class="text-xs text-e8-green/75 mt-1">
+              Lũy kế thu nhập, chi tiêu (Cash · Cashless) và tiền gửi tiết kiệm xuyên suốt 12 tháng trong năm.
+            </p>
+          </div>
+
+          <!-- Toggle YTD (Jan -> Selected Month) vs Full Year (Jan -> Dec) -->
+          <div class="inline-flex border-[1.5px] border-e8-green bg-e8-bg" role="group" aria-label="Annual Scope">
+            <button
+              type="button"
+              id="ytd-mode-ytd"
+              onclick="setAnnualScope('ytd')"
+              class="px-3 py-1.5 text-xs font-bold bg-e8-green text-e8-bg cursor-pointer"
+            >
+              Đầu năm → Nay
+            </button>
+            <button
+              type="button"
+              id="ytd-mode-full"
+              onclick="setAnnualScope('full')"
+              class="px-3 py-1.5 text-xs font-bold bg-e8-bg text-e8-green hover:bg-e8-greenSoft cursor-pointer border-l-[1.5px] border-e8-green"
+            >
+              Cả năm (12T)
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Annual KPI Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="border-[1.5px] border-e8-green p-3.5 bg-e8-bg">
+            <div id="ytd-kpi1-label" class="text-[11px] font-bold uppercase text-e8-green/75">Lũy kế chi tiêu</div>
+            <div id="ytd-kpi1-val" class="font-display-num text-lg sm:text-xl text-e8-orange mt-1 truncate">0 ₫</div>
+            <div id="ytd-kpi1-sub" class="text-[11px] text-e8-green/75 mt-1">TB 0 ₫ / tháng</div>
+          </div>
+
+          <div class="border-[1.5px] border-e8-green p-3.5 bg-e8-greenSoft/75">
+            <div id="ytd-kpi2-label" class="text-[11px] font-bold uppercase text-e8-green">Lũy kế tiết kiệm</div>
+            <div id="ytd-kpi2-val" class="font-display-num text-lg sm:text-xl text-e8-green mt-1 truncate">0 ₫</div>
+            <div id="ytd-kpi2-sub" class="text-[11px] text-e8-green/80 mt-1">Tỷ lệ tích lũy: 0.0%</div>
+          </div>
+
+          <div class="border-[1.5px] border-e8-green p-3.5 bg-e8-bg">
+            <div id="ytd-kpi3-label" class="text-[11px] font-bold uppercase text-e8-green/75">Lũy kế thu nhập</div>
+            <div id="ytd-kpi3-val" class="font-display-num text-lg sm:text-xl text-e8-green mt-1 truncate">0 ₫</div>
+            <div id="ytd-kpi3-sub" class="text-[11px] text-e8-green/75 mt-1">0 tháng có thu nhập</div>
+          </div>
+
+          <div class="border-[1.5px] border-e8-green p-3.5 bg-e8-bg">
+            <div id="ytd-kpi4-label" class="text-[11px] font-bold uppercase text-e8-green/75">Cơ cấu Cashless năm</div>
+            <div id="ytd-kpi4-val" class="font-display-num text-lg sm:text-xl text-e8-orange mt-1">0.0%</div>
+            <div id="ytd-kpi4-sub" class="text-[11px] text-e8-green/75 mt-1">Cash: 0.0% chi tiêu</div>
+          </div>
+        </div>
+
+        <!-- 12-Month Stacked Bar Trajectory -->
+        <div class="border-[1.5px] border-e8-green p-4 bg-e8-bg">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span id="ytd-chart-title" class="text-xs font-bold uppercase tracking-wider">
+              Biểu đồ dòng tiền 12 tháng (Cash · Cashless · Savings)
+            </span>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 bg-e8-green border border-e8-green inline-block"></span>
+                <span>Cash</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 bg-e8-orange border border-e8-green inline-block"></span>
+                <span>Cashless</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 bg-savings-solid-hatch border border-e8-green inline-block"></span>
+                <span>Savings</span>
+              </span>
+            </div>
+          </div>
+
+          <div id="ytd-monthly-bars" class="grid grid-cols-12 gap-1.5 sm:gap-2.5 items-end h-44 pt-4 border-b-[1.5px] border-e8-green">
+            <!-- 12 monthly stacked columns rendered dynamically -->
+          </div>
+          <div id="ytd-monthly-labels" class="grid grid-cols-12 gap-1.5 sm:gap-2.5 pt-1.5 text-center">
+            <!-- 12 month labels rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Annual Top Categories & Month-by-Month Ledger Table -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-5 border-[1.5px] border-e8-green p-4 bg-e8-bg space-y-3">
+            <div class="flex items-center justify-between border-b border-e8-green/30 pb-2">
+              <span id="ytd-top-cat-title" class="text-xs font-bold uppercase tracking-wider">Tỷ trọng danh mục trong kỳ</span>
+              <span id="ytd-active-months-badge" class="font-display-num text-[11px] px-1.5 py-0.5 bg-e8-green text-e8-bg">0 MONTHS</span>
+            </div>
+            <div id="ytd-category-list" class="space-y-2.5">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 border-[1.5px] border-e8-green bg-e8-bg overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-e8-green text-e8-bg font-bold uppercase">
+                  <th id="ytd-th-month" class="py-2 px-3">Tháng</th>
+                  <th id="ytd-th-income" class="py-2 px-3 text-right">Thu nhập</th>
+                  <th id="ytd-th-spend" class="py-2 px-3 text-right">Chi tiêu</th>
+                  <th id="ytd-th-save" class="py-2 px-3 text-right">Tiết kiệm</th>
+                  <th id="ytd-th-rate" class="py-2 px-3 text-right">% Tích lũy</th>
+                </tr>
+              </thead>
+              <tbody id="ytd-table-body" class="divide-y divide-e8-green/25">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- STANDARD FULL-WIDTH FOOTER (#3D5919) -->
+  <footer class="mt-12 w-full bg-e8-green text-e8-bg border-t-2 border-e8-green">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex flex-col items-center justify-center text-center">
+      
+      <!-- Centered stacked 11 over 8 flanked symmetrically by EX INSANIA SANITAS and EX FURORE LUCIDITAS -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
+        <span class="font-brand-latin text-xs sm:text-sm tracking-[0.18em] uppercase text-e8-bg">
+          EX INSANIA SANITAS
+        </span>
+
+        <div class="flex flex-col items-center justify-center leading-none select-none my-1 sm:my-0" aria-hidden="true">
+          <div class="flex items-center gap-1.5 mb-1">
+            <span class="w-[4.5px] h-5 sm:h-6 bg-e8-bg inline-block"></span>
+            <span class="w-[4.5px] h-5 sm:h-6 bg-e8-bg inline-block"></span>
+          </div>
+          <span class="font-brand-latin text-2xl sm:text-[1.75rem] leading-[0.82] text-e8-bg">8</span>
+        </div>
+
+        <span class="font-brand-latin text-xs sm:text-sm tracking-[0.18em] uppercase text-e8-bg">
+          EX FURORE LUCIDITAS
+        </span>
+      </div>
+
+      <div class="mt-5 font-brand-latin text-xs sm:text-sm tracking-wider text-e8-bg/95">
+        © 2026 eleventh8™
+      </div>
+    </div>
+  </footer>
+
+  <!-- EDIT MONTHLY BUDGET MODAL -->
+  <div id="modal-budget" class="fixed inset-0 z-50 hidden items-center justify-center bg-e8-green/60 p-4">
+    <div class="e8-card e8-shadow-orange max-w-md w-full p-6 bg-e8-bg">
+      <div class="flex items-center justify-between border-b-[1.5px] border-e8-green pb-3 mb-4">
+        <h3 id="modal-budget-title" class="text-sm font-bold uppercase tracking-wider">Thiết lập ngân sách tháng</h3>
+        <button type="button" onclick="closeBudgetModal()" class="px-2 py-0.5 border border-e8-green hover:bg-e8-orange hover:text-e8-bg cursor-pointer">✕</button>
+      </div>
+      <p id="modal-budget-month" class="font-display-num text-xs text-e8-orange mb-3">2026-12</p>
+      <form id="budget-form" class="space-y-4">
+        <div>
+          <label for="budget-input" id="modal-budget-label" class="block text-xs font-bold mb-1">
+            Hạn mức chi tiêu mục tiêu (VND)
+          </label>
+          <input
+            type="text"
+            inputmode="numeric"
+            id="budget-input"
+            class="e8-input font-display-num w-full px-3 py-2.5 text-xl text-e8-orange"
+            required
+          />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="setBudgetPreset(10000000)" class="e8-btn e8-btn-outline font-display-num px-2.5 py-1 text-xs">10.000.000 ₫</button>
+          <button type="button" onclick="setBudgetPreset(15000000)" class="e8-btn e8-btn-outline font-display-num px-2.5 py-1 text-xs">15.000.000 ₫</button>
+          <button type="button" onclick="setBudgetPreset(20000000)" class="e8-btn e8-btn-outline font-display-num px-2.5 py-1 text-xs">20.000.000 ₫</button>
+          <button type="button" onclick="setBudgetPreset(30000000)" class="e8-btn e8-btn-outline font-display-num px-2.5 py-1 text-xs">30.000.000 ₫</button>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeBudgetModal()" id="modal-budget-cancel" class="e8-btn e8-btn-outline px-4 py-2 text-xs">Hủy</button>
+          <button type="submit" id="modal-budget-save" class="e8-btn e8-btn-primary px-5 py-2 text-xs">Lưu ngân sách</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL (Replaces confirm()) -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-e8-green/60 p-4">
+    <div class="e8-card e8-shadow-orange max-w-sm w-full p-6 bg-e8-bg">
+      <div id="modal-confirm-heading" class="text-xs font-bold uppercase tracking-wider text-e8-orange mb-2">Xác nhận thao tác</div>
+      <p id="modal-confirm-msg" class="text-sm text-e8-green mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeConfirmModal()" id="modal-confirm-cancel" class="e8-btn e8-btn-outline px-4 py-2 text-xs">Hủy</button>
+        <button type="button" id="modal-confirm-ok" class="e8-btn e8-btn-accent px-4 py-2 text-xs">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION (Replaces alert()) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-200">
+    <div class="border-[1.5px] border-e8-green bg-e8-green text-e8-bg px-4 py-3 shadow-[4px_4px_0px_#FF751F] flex items-center gap-3 text-xs sm:text-sm font-medium">
+      <span class="w-2.5 h-2.5 bg-e8-orange inline-block shrink-0"></span>
+      <span id="toast-text"></span>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC & BILINGUAL I18N ENGINE -->
+  <script>
+    // Unified Storage Keys (shared across VI / EN switches)
+    const STORAGE_KEYS = {
+      LANG: 'kessai_lang',
+      EXPENSES: 'kessai_unified_expenses_v1',
+      BUDGETS: 'kessai_unified_budgets_v1',
+      INCOMES: 'kessai_unified_incomes_v1'
+    };
+
+    const DEFAULT_MONTH = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; })();
+    const DEFAULT_BUDGET = 15000000;
+
+    // Canonical Category Keys
+    const CATEGORY_KEYS = [
+      'food',
+      'transport',
+      'shopping',
+      'bills',
+      'entertainment',
+      'health',
+      'savings_deposit',
+      'other'
+    ];
+
+    // Comprehensive Bilingual Dictionary (VI / EN)
+    const I18N = {
+      vi: {
+        headerSubtitle: 'HIỂU TIỀN CỦA BẠN',
+        monthPickerLabel: 'THÁNG:',
+        budgetBtn: 'Ngân sách',
+        tabLedger: 'Sổ chi tiêu & Tiết kiệm',
+        tabAnalytics: 'Phân tích đồ họa',
+        exportOptXlsxTitle: 'Xuất báo cáo Excel',
+        exportOptXlsxSub: 'Đầy đủ 4 bảng phân tích',
+        exportOptCsvTitle: 'Xuất nhật ký giao dịch',
+        exportOptCsvSub: 'Dữ liệu thô theo tháng',
+        kpi1Title: 'Tổng chi tiêu',
+        kpi1BudgetLabel: 'Ngân sách mục tiêu:',
+        kpi1Remaining: 'Còn lại:',
+        kpi1OverBudget: 'Vượt ngân sách:',
+        kpi2Title: 'Tiền mặt (Cash)',
+        kpi2Sub: 'Tỷ trọng tổng dòng tiền',
+        kpi3Title: 'Không tiền mặt (Cashless)',
+        kpi4Title: 'Tiền gửi tiết kiệm',
+        kpi4Sub: 'Tích lũy tài sản tháng',
+        txUnit: 'GD',
+        outflowHeading: 'Cơ cấu tổng dòng tiền (Cash · Cashless · Savings)',
+        formAddTitle: '01 / Ghi nhận giao dịch mới',
+        formEditTitle: '01 / Chỉnh sửa giao dịch',
+        cancelEdit: 'Hủy sửa',
+        labelTitle: 'Nội dung giao dịch',
+        placeholderTitle: 'VD: Cà phê sáng, Gửi tiết kiệm định kỳ...',
+        labelAmount: 'Số tiền (VND)',
+        labelDate: 'Ngày',
+        labelCategory: 'Danh mục',
+        labelMethod: 'Phân loại thanh toán & dòng tiền',
+        tagCash: 'Cash · Tiền mặt',
+        tagTransfer: 'Chuyển khoản',
+        tagQr: 'Quét QR',
+        tagCard: 'Thẻ (Card)',
+        tagSavings: 'Savings · Gửi tiết kiệm',
+        btnSaveTx: '+ Lưu giao dịch',
+        btnUpdateTx: 'Cập nhật giao dịch',
+        ledgerTitle: '02 / Nhật ký giao dịch trong tháng',
+        btnClearMonth: 'Xóa tháng này',
+        searchPlaceholder: 'Tìm kiếm nội dung hoặc danh mục...',
+        allCategories: 'Tất cả danh mục',
+        filteredSubtotal: 'Tổng theo bộ lọc hiện tại:',
+        emptyTitle: 'Chưa có giao dịch nào trong tháng này.',
+        emptySub: 'Hãy thêm khoản chi hoặc tiền gửi tiết kiệm ở biểu mẫu bên cạnh.',
+        editBtn: 'Sửa',
+        deleteBtn: 'Xóa',
+        filterLabels: {
+          all: 'Tất cả',
+          cash: 'Cash',
+          cashless: 'Cashless',
+          transfer: 'Transfer',
+          qr: 'QR',
+          card: 'Card',
+          savings: 'Savings'
+        },
+        filterSummary: (shown, total, filterName) =>
+          `Hiển thị ${shown}/${total} giao dịch · Bộ lọc: ${filterName}`,
+        categories: {
+          food: 'Ăn uống & Cà phê',
+          transport: 'Di chuyển & Xăng xe',
+          shopping: 'Mua sắm',
+          bills: 'Hóa đơn & Tiện ích',
+          entertainment: 'Giải trí',
+          health: 'Sức khỏe & Y tế',
+          savings_deposit: 'Tiền gửi tiết kiệm',
+          other: 'Khác'
+        },
+        methodBadges: {
+          cash: 'CASH · Tiền mặt',
+          transfer: 'CASHLESS · TRANSFER',
+          qr: 'CASHLESS · QR',
+          card: 'CASHLESS · CARD',
+          savings: 'SAVINGS · Gửi tiết kiệm'
+        },
+        // Analytics & Savings Advisor
+        analyticsTitle: 'Phân tích cơ cấu chi tiêu & Cố vấn tiết kiệm (%)',
+        analyticsSub: 'Trực quan hóa tỷ trọng Cash, Cashless (Transfer, QR, Card), Savings và đề xuất phân bổ theo thu nhập.',
+        exportExcelBtn: 'XUẤT PHÂN TÍCH',
+        advisorHeading: 'Thu nhập hàng tháng & Đề xuất gửi tiết kiệm',
+        advisorSub: 'Nhập mức thu nhập thực nhận trong tháng để tính toán khoản dư khả dụng và 3 phương án tiết kiệm thông minh.',
+        toggleIncomeBtn: '+ Nhập thu nhập tháng',
+        toggleIncomeSet: (amt) => `Thu nhập: ${amt} ✎`,
+        labelMonthlyIncome: 'Thu nhập hàng tháng (VND)',
+        btnSaveIncome: 'Lưu thu nhập',
+        btnResetIncome: 'Đặt lại',
+        incomeEmptyText: 'Chưa thiết lập thu nhập cho tháng này. Hãy nhập mức thu nhập ở khung trên để nhận 3 đề xuất trích lập tiết kiệm.',
+        cfIncome: 'Thu nhập tháng',
+        cfIncomeSub: '100% nguồn thu',
+        cfSpending: 'Tổng chi tiêu',
+        cfSavings: 'Tiết kiệm hiện tại',
+        cfSurplus: 'Khoản dư khả dụng',
+        cfSurplusSub: 'Thu nhập - Chi tiêu - Tiết kiệm',
+        ofIncome: '% thu nhập',
+        tierAchieved: 'ĐÃ ĐẠT MỤC TIÊU',
+        tierGap: (amt) => `Cần thêm ${amt}`,
+        applyToLedger: 'Áp dụng vào sổ',
+        tiers: {
+          conservative: {
+            code: 'PLAN 01',
+            name: 'Mức An toàn 20%',
+            desc: 'Chuẩn quy tắc tài chính 50/30/20. Cân bằng hài hòa giữa chi tiêu thiết yếu và tích lũy dài hạn.'
+          },
+          growth: {
+            code: 'PLAN 02',
+            name: 'Mức Tăng trưởng 30%',
+            desc: 'Tối ưu tốc độ gia tăng tài sản và quỹ đầu tư khi kiểm soát tốt chi phí sinh hoạt.'
+          },
+          optimal: {
+            code: 'PLAN 03',
+            name: 'Mức Tối ưu 80% dư',
+            descPos: 'Trích 80% khoản dư thực tế sau chi tiêu để tối đa hóa tích lũy mà vẫn giữ 20% dự phòng linh hoạt.',
+            descNeg: 'Khoản dư đang âm; đề xuất trích tối thiểu 10% thu nhập ngay đầu kỳ và rà soát lại chi tiêu.'
+          }
+        },
+        benchmarkTitle: 'Tiến độ tiết kiệm thực tế so với mốc chuẩn 20% thu nhập',
+        benchmarkRatio: (actual, target) => `Thực tế: ${actual}% / Chuẩn: ${target}%`,
+        feedbackHighSpend: (spendPct, safeAmt) =>
+          `Cảnh báo: Chi tiêu đang chiếm ${spendPct}% thu nhập (vượt ngưỡng 80%). Hãy cân đối lại các khoản chi để bảo toàn mục tiêu tiết kiệm 20% (${safeAmt}).`,
+        feedbackExcellent: (savePct, saveAmt) =>
+          `Xuất sắc: Tỷ lệ tiết kiệm thực tế đạt ${savePct}% thu nhập (${saveAmt}), vượt ngưỡng Tăng trưởng 30%!`,
+        feedbackOnTrack: (savePct, saveAmt, freeSurplus) =>
+          `Đạt chuẩn: Bạn đã gửi tiết kiệm ${savePct}% thu nhập (${saveAmt}), hoàn thành mốc an toàn 20%. Khoản dư chưa phân bổ còn ${freeSurplus}.`,
+        feedbackAction: (savePct, saveAmt, gapAmt) =>
+          `Gợi ý: Bạn đã tiết kiệm ${savePct}% thu nhập (${saveAmt}). Trích thêm ${gapAmt} sẽ giúp bạn hoàn thành mục tiêu an toàn 20% tháng này.`,
+        fhLabel1: 'Tỷ lệ tiết kiệm',
+        fhSub1: 'Savings / Thu nhập',
+        fhLabel2: 'Tỷ lệ Cashless',
+        fhSub2: 'Cashless / Tổng chi tiêu',
+        fhLabel3: 'Sử dụng ngân sách',
+        fhSub3: 'Chi tiêu / Ngân sách tháng',
+        fhLabel4: 'Chi tiêu TB / ngày',
+        fhSub4: (days) => `Bình quân ${days} ngày trong tháng`,
+        donutTitle: 'Tỷ trọng % Cash · Cashless · Savings',
+        donutHint: 'Di chuột hoặc chạm vào biểu đồ',
+        donutCenterTotal: 'TỔNG DÒNG TIỀN',
+        donutLegends: {
+          cash: 'Cash (Tiền mặt)',
+          transfer: 'Cashless · Transfer',
+          qr: 'Cashless · QR',
+          card: 'Cashless · Card',
+          savings: 'Tiền gửi tiết kiệm'
+        },
+        catRankingTitle: 'Xếp hạng % theo danh mục',
+        ofOutflow: '% dòng tiền',
+        // Year-to-Date / Full-Year Summary
+        ytdHeading: 'Tổng kết từ đầu năm tới hiện tại / Cả năm',
+        ytdSub: 'Lũy kế thu nhập, chi tiêu (Cash · Cashless) và tiền gửi tiết kiệm xuyên suốt các tháng trong năm.',
+        ytdModeYtd: 'Đầu năm → Nay',
+        ytdModeFull: 'Cả năm (12T)',
+        ytdKpi1Label: 'Lũy kế chi tiêu',
+        ytdKpi1Sub: (avg) => `TB ${avg} / tháng`,
+        ytdKpi2Label: 'Lũy kế tiết kiệm',
+        ytdKpi2Sub: (rate) => `Tỷ lệ tích lũy: ${rate}%`,
+        ytdKpi3Label: 'Lũy kế thu nhập',
+        ytdKpi3Sub: (cnt) => `${cnt} tháng có thu nhập`,
+        ytdKpi4Label: 'Cơ cấu Cashless năm',
+        ytdKpi4Sub: (cashPct) => `Cash: ${cashPct}% chi tiêu`,
+        ytdChartTitle: 'Biểu đồ dòng tiền 12 tháng (Cash · Cashless · Savings)',
+        ytdTopCatTitle: 'Tỷ trọng danh mục trong kỳ',
+        ytdMonthsUnit: (n) => `${n} THÁNG`,
+        ytdThMonth: 'Tháng',
+        ytdThIncome: 'Thu nhập',
+        ytdThSpend: 'Chi tiêu',
+        ytdThSave: 'Tiết kiệm',
+        ytdThRate: '% Tích lũy',
+        ytdTotalRow: 'TỔNG LŨY KẾ',
+        // Modals & Toasts
+        modalBudgetTitle: 'Thiết lập ngân sách tháng',
+        modalBudgetLabel: 'Hạn mức chi tiêu mục tiêu (VND)',
+        modalCancel: 'Hủy',
+        modalSaveBudget: 'Lưu ngân sách',
+        modalConfirmHeading: 'Xác nhận thao tác',
+        modalConfirmOk: 'Xác nhận',
+        confirmDeleteTx: (title, amt) => `Xóa giao dịch "${title}" (${amt})?`,
+        confirmClearMonth: (count, month) => `Xóa toàn bộ ${count} giao dịch của tháng ${month}?`,
+        toastSaved: 'Đã lưu giao dịch thành công!',
+        toastUpdated: 'Đã cập nhật giao dịch!',
+        toastDeleted: 'Đã xóa giao dịch.',
+        toastCleared: (month) => `Đã xóa dữ liệu tháng ${month}.`,
+        toastSeeded: (month) => `Đã thêm dữ liệu mẫu cho tháng ${month}.`,
+        toastBudgetSaved: (amt) => `Đã cập nhật ngân sách: ${amt}`,
+        toastIncomeSaved: (amt) => `Đã lưu thu nhập tháng: ${amt}`,
+        toastIncomeReset: 'Đã đặt lại mức thu nhập tháng.',
+        toastAppliedPlan: (amt, plan) => `Đã ghi nhận khoản tiết kiệm ${amt} (${plan}) vào sổ!`,
+        toastPlanAlreadyMet: 'Mức tiết kiệm hiện tại của bạn đã đạt hoặc vượt phương án này!',
+        toastExcelExported: (month) => `Đã xuất báo cáo phân tích Excel (.xlsx) tháng ${month}!`,
+        toastCsvExported: (month) => `Đã xuất file CSV tháng ${month}!`,
+        toastNoData: 'Tháng này chưa có giao dịch để xuất.',
+        toastErrTitle: 'Vui lòng nhập nội dung giao dịch!',
+        toastErrAmount: 'Vui lòng nhập số tiền lớn hơn 0!',
+        toastErrDate: 'Vui lòng chọn ngày giao dịch!',
+        // Excel Sheet Titles & Headers
+        excelSheets: {
+          summary: 'Tổng quan tháng',
+          category: 'Phân tích danh mục',
+          recommendations: 'Đề xuất tiết kiệm',
+          ledger: 'Nhật ký giao dịch'
+        }
+      },
+      en: {
+        headerSubtitle: 'YOUR MONEY MADE CLEAR',
+        monthPickerLabel: 'MONTH:',
+        budgetBtn: 'Budget',
+        tabLedger: 'Expense & Savings Ledger',
+        tabAnalytics: 'Visual Analytics',
+        exportOptXlsxTitle: 'Export Excel Report',
+        exportOptXlsxSub: 'Full 4-sheet analytics workbook',
+        exportOptCsvTitle: 'Export Transaction Ledger',
+        exportOptCsvSub: 'Raw monthly entries',
+        kpi1Title: 'Total Spending',
+        kpi1BudgetLabel: 'Budget Target:',
+        kpi1Remaining: 'Remaining:',
+        kpi1OverBudget: 'Over Budget:',
+        kpi2Title: 'Cash',
+        kpi2Sub: 'Share of total outflow',
+        kpi3Title: 'Cashless',
+        kpi4Title: 'Savings',
+        kpi4Sub: 'Monthly wealth accumulation',
+        txUnit: 'TXN',
+        outflowHeading: 'Total Outflow Allocation (Cash · Cashless · Savings)',
+        formAddTitle: '01 / Log New Transaction',
+        formEditTitle: '01 / Edit Transaction',
+        cancelEdit: 'Cancel',
+        labelTitle: 'Description',
+        placeholderTitle: 'e.g., Morning coffee, Monthly savings deposit...',
+        labelAmount: 'Amount (VND)',
+        labelDate: 'Date',
+        labelCategory: 'Category',
+        labelMethod: 'Payment & Allocation Tag',
+        tagCash: 'Cash',
+        tagTransfer: 'Transfer',
+        tagQr: 'QR Pay',
+        tagCard: 'Card',
+        tagSavings: 'Savings Deposit',
+        btnSaveTx: '+ Save Transaction',
+        btnUpdateTx: 'Update Transaction',
+        ledgerTitle: '02 / Monthly Transaction Ledger',
+        btnClearMonth: 'Clear Month',
+        searchPlaceholder: 'Search description or category...',
+        allCategories: 'All Categories',
+        filteredSubtotal: 'Filtered Subtotal:',
+        emptyTitle: 'No transactions recorded for this month.',
+        emptySub: 'Add an expense or savings deposit using the form on the left.',
+        editBtn: 'Edit',
+        deleteBtn: 'Delete',
+        filterLabels: {
+          all: 'All',
+          cash: 'Cash',
+          cashless: 'Cashless',
+          transfer: 'Transfer',
+          qr: 'QR',
+          card: 'Card',
+          savings: 'Savings'
+        },
+        filterSummary: (shown, total, filterName) =>
+          `Showing ${shown} of ${total} transactions · Filter: ${filterName}`,
+        categories: {
+          food: 'Food & Dining',
+          transport: 'Transport',
+          shopping: 'Shopping',
+          bills: 'Bills & Utilities',
+          entertainment: 'Entertainment',
+          health: 'Health',
+          savings_deposit: 'Savings Deposit',
+          other: 'Other'
+        },
+        methodBadges: {
+          cash: 'CASH',
+          transfer: 'CASHLESS · TRANSFER',
+          qr: 'CASHLESS · QR',
+          card: 'CASHLESS · CARD',
+          savings: 'SAVINGS'
+        },
+        // Analytics & Savings Advisor
+        analyticsTitle: 'Expense Structure & Savings Advisor (%)',
+        analyticsSub: 'Visualize % shares across Cash, Cashless (Transfer, QR, Card), Savings, and income-based allocation targets.',
+        exportExcelBtn: 'EXPORT ANALYTICS',
+        advisorHeading: 'Monthly Income & Savings Advisor',
+        advisorSub: 'Enter your monthly net income to compute available surplus and 3 tailored savings allocation plans.',
+        toggleIncomeBtn: '+ Set Monthly Income',
+        toggleIncomeSet: (amt) => `Income: ${amt} ✎`,
+        labelMonthlyIncome: 'Monthly Income (VND)',
+        btnSaveIncome: 'Save Income',
+        btnResetIncome: 'Reset',
+        incomeEmptyText: 'No monthly income set yet. Enter your income above to unlock 3 personalized savings recommendations.',
+        cfIncome: 'Monthly Income',
+        cfIncomeSub: '100% of inflow',
+        cfSpending: 'Total Spending',
+        cfSavings: 'Current Savings',
+        cfSurplus: 'Available Surplus',
+        cfSurplusSub: 'Income - Spending - Savings',
+        ofIncome: '% of income',
+        tierAchieved: 'TARGET ACHIEVED',
+        tierGap: (amt) => `Gap: ${amt}`,
+        applyToLedger: 'Apply to Ledger',
+        tiers: {
+          conservative: {
+            code: 'PLAN 01',
+            name: 'Conservative Plan (20%)',
+            desc: 'Classic 50/30/20 financial benchmark balancing everyday living costs and steady wealth building.'
+          },
+          growth: {
+            code: 'PLAN 02',
+            name: 'Growth Plan (30%)',
+            desc: 'Accelerates long-term investment and emergency reserves when discretionary spending is controlled.'
+          },
+          optimal: {
+            code: 'PLAN 03',
+            name: 'Optimal Surplus (80%)',
+            descPos: 'Allocates 80% of your actual remaining surplus after expenses while keeping a 20% buffer.',
+            descNeg: 'Surplus is currently negative; recommends a minimum 10% pay-yourself-first deposit.'
+          }
+        },
+        benchmarkTitle: 'Actual Savings Rate vs. 20% Income Benchmark',
+        benchmarkRatio: (actual, target) => `Actual: ${actual}% / Benchmark: ${target}%`,
+        feedbackHighSpend: (spendPct, safeAmt) =>
+          `Warning: Spending accounts for ${spendPct}% of income (above the 80% threshold). Trim discretionary expenses to protect the 20% savings target (${safeAmt}).`,
+        feedbackExcellent: (savePct, saveAmt) =>
+          `Outstanding: Your actual savings rate is ${savePct}% of income (${saveAmt}), exceeding the 30% Growth Plan!`,
+        feedbackOnTrack: (savePct, saveAmt, freeSurplus) =>
+          `On Track: You have saved ${savePct}% of income (${saveAmt}), meeting the 20% Conservative benchmark. Unallocated surplus remaining: ${freeSurplus}.`,
+        feedbackAction: (savePct, saveAmt, gapAmt) =>
+          `Actionable Tip: You have saved ${savePct}% of income (${saveAmt}). Depositing ${gapAmt} more will reach the 20% benchmark this month.`,
+        fhLabel1: 'Savings Rate %',
+        fhSub1: 'Savings / Income',
+        fhLabel2: 'Cashless Adoption %',
+        fhSub2: 'Cashless / Total Spending',
+        fhLabel3: 'Budget Utilization %',
+        fhSub3: 'Spending / Monthly Budget',
+        fhLabel4: 'Daily Average Spend',
+        fhSub4: (days) => `Averaged over ${days} days`,
+        donutTitle: 'Outflow % Share (Cash · Cashless · Savings)',
+        donutHint: 'Hover or tap slices for details',
+        donutCenterTotal: 'TOTAL OUTFLOW',
+        donutLegends: {
+          cash: 'Cash',
+          transfer: 'Cashless · Transfer',
+          qr: 'Cashless · QR',
+          card: 'Cashless · Card',
+          savings: 'Savings Deposit'
+        },
+        catRankingTitle: 'Category % Ranking',
+        ofOutflow: '% outflow',
+        // Year-to-Date / Full-Year Summary
+        ytdHeading: 'Year-to-Date & Full-Year Financial Summary',
+        ytdSub: 'Cumulative income, spending (Cash · Cashless), and savings deposits across the calendar year.',
+        ytdModeYtd: 'YTD (Jan → Now)',
+        ytdModeFull: 'Full Year (12M)',
+        ytdKpi1Label: 'Cumulative Spending',
+        ytdKpi1Sub: (avg) => `Avg ${avg} / mo`,
+        ytdKpi2Label: 'Cumulative Savings',
+        ytdKpi2Sub: (rate) => `Savings rate: ${rate}%`,
+        ytdKpi3Label: 'Cumulative Income',
+        ytdKpi3Sub: (cnt) => `${cnt} months with income`,
+        ytdKpi4Label: 'Annual Cashless Share',
+        ytdKpi4Sub: (cashPct) => `Cash: ${cashPct}% of spend`,
+        ytdChartTitle: '12-Month Outflow Trajectory (Cash · Cashless · Savings)',
+        ytdTopCatTitle: 'Period Category Share',
+        ytdMonthsUnit: (n) => `${n} MONTHS`,
+        ytdThMonth: 'Month',
+        ytdThIncome: 'Income',
+        ytdThSpend: 'Spending',
+        ytdThSave: 'Savings',
+        ytdThRate: 'Save %',
+        ytdTotalRow: 'CUMULATIVE TOTAL',
+        // Modals & Toasts
+        modalBudgetTitle: 'Set Monthly Spending Budget',
+        modalBudgetLabel: 'Target Spending Limit (VND)',
+        modalCancel: 'Cancel',
+        modalSaveBudget: 'Save Budget',
+        modalConfirmHeading: 'Confirm Action',
+        modalConfirmOk: 'Confirm',
+        confirmDeleteTx: (title, amt) => `Delete transaction "${title}" (${amt})?`,
+        confirmClearMonth: (count, month) => `Delete all ${count} transactions in ${month}?`,
+        toastSaved: 'Transaction saved!',
+        toastUpdated: 'Transaction updated!',
+        toastDeleted: 'Transaction deleted.',
+        toastCleared: (month) => `Cleared all transactions for ${month}.`,
+        toastSeeded: (month) => `Added sample transactions for ${month}.`,
+        toastBudgetSaved: (amt) => `Monthly budget updated to ${amt}`,
+        toastIncomeSaved: (amt) => `Monthly income saved: ${amt}`,
+        toastIncomeReset: 'Monthly income reset.',
+        toastAppliedPlan: (amt, plan) => `Logged ${amt} savings deposit (${plan}) to ledger!`,
+        toastPlanAlreadyMet: 'Your current savings already meet or exceed this plan!',
+        toastExcelExported: (month) => `Exported Excel Analytics (.xlsx) for ${month}!`,
+        toastCsvExported: (month) => `Exported CSV ledger for ${month}!`,
+        toastNoData: 'No transactions in this month to export.',
+        toastErrTitle: 'Please enter a transaction description!',
+        toastErrAmount: 'Please enter an amount greater than 0!',
+        toastErrDate: 'Please select a valid date!',
+        // Excel Sheet Titles
+        excelSheets: {
+          summary: 'Monthly Summary',
+          category: 'Category Breakdown',
+          recommendations: 'Savings Recommendations',
+          ledger: 'Transaction Ledger'
+        }
+      }
+    };
+
+    // Application State
+    let appState = {
+      lang: 'vi',
+      activeTab: 'ledger',
+      annualScope: 'ytd',
+      selectedMonth: DEFAULT_MONTH,
+      pickerYear: Number(DEFAULT_MONTH.slice(0, 4)),
+      expenses: [],
+      budgets: {},
+      incomes: {},
+      filterTag: 'all',
+      filterCategory: 'all',
+      searchQuery: '',
+      incomeBoxVisible: true,
+      confirmCallback: null
+    };
+
+    function t() {
+      return I18N[appState.lang] || I18N.vi;
+    }
+
+    function setAnnualScope(scope) {
+      if (scope !== 'ytd' && scope !== 'full') return;
+      appState.annualScope = scope;
+      renderApp();
+    }
+
+    function formatMonthLabel(ym) {
+      const [yStr, mStr] = (ym || DEFAULT_MONTH).split('-');
+      const mNum = parseInt(mStr, 10) || 12;
+      if (appState.lang === 'vi') {
+        return `THÁNG ${mNum} / ${yStr}`;
+      }
+      const enMonths = [
+        'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+        'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
+      ];
+      return `${enMonths[mNum - 1] || 'DECEMBER'} ${yStr}`;
+    }
+
+    function shiftSelectedMonth(delta) {
+      const [yStr, mStr] = (appState.selectedMonth || DEFAULT_MONTH).split('-');
+      const dt = new Date(parseInt(yStr, 10), (parseInt(mStr, 10) - 1) + delta, 1);
+      const nextYm = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+      selectPickerMonth(nextYm);
+    }
+
+    function toggleMonthDropdown() {
+      const panel = document.getElementById('month-dropdown-panel');
+      const trigger = document.getElementById('month-picker-trigger');
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        const [yStr] = (appState.selectedMonth || DEFAULT_MONTH).split('-');
+        appState.pickerYear = parseInt(yStr, 10) || Number(DEFAULT_MONTH.slice(0, 4));
+        renderMonthDropdown();
+        panel.classList.remove('hidden');
+        trigger.setAttribute('aria-expanded', 'true');
+      } else {
+        closeMonthDropdown();
+      }
+    }
+
+    function closeMonthDropdown() {
+      const panel = document.getElementById('month-dropdown-panel');
+      const trigger = document.getElementById('month-picker-trigger');
+      if (panel) panel.classList.add('hidden');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function shiftPickerYear(delta) {
+      appState.pickerYear = (appState.pickerYear || Number(DEFAULT_MONTH.slice(0, 4))) + delta;
+      renderMonthDropdown();
+    }
+
+    function selectPickerMonth(ymVal) {
+      appState.selectedMonth = ymVal;
+      const [yStr] = ymVal.split('-');
+      appState.pickerYear = parseInt(yStr, 10) || Number(DEFAULT_MONTH.slice(0, 4));
+      document.getElementById('month-picker').value = ymVal;
+      closeMonthDropdown();
+      syncFormDefaultDate();
+      renderApp();
+    }
+
+    function renderMonthDropdown() {
+      const year = appState.pickerYear || Number(DEFAULT_MONTH.slice(0, 4));
+      document.getElementById('picker-year-label').textContent = year;
+      const enShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const grid = document.getElementById('picker-months-grid');
+
+      grid.innerHTML = Array.from({ length: 12 }, (_, i) => {
+        const mNum = i + 1;
+        const mPad = String(mNum).padStart(2, '0');
+        const ymVal = `${year}-${mPad}`;
+        const isSelected = appState.selectedMonth === ymVal;
+        const label = appState.lang === 'vi' ? `Tháng ${mNum}` : enShort[i];
+        const cls = isSelected
+          ? 'e8-btn bg-e8-orange text-e8-bg py-1.5 px-1 text-xs font-bold text-center'
+          : 'e8-btn e8-btn-outline py-1.5 px-1 text-xs text-center';
+        return `<button type="button" onclick="selectPickerMonth('${ymVal}')" class="${cls}">${label}</button>`;
+      }).join('');
+    }
+
+    function formatVND(val) {
+      const n = Math.round(Number(val) || 0);
+      return n.toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function formatDots(val) {
+      const digits = String(val).replace(/\D/g, '');
+      return digits ? Number(digits).toLocaleString('vi-VN') : '';
+    }
+
+    function parseDots(val) {
+      const digits = String(val).replace(/\D/g, '');
+      return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getDaysInMonth(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      if (!y || !m) return 30;
+      return new Date(y, m, 0).getDate();
+    }
+
+    // Toast
+    let toastTimer = null;
+    function showToast(msg) {
+      if (storageFailurePending) {
+        const isStorageError = String(msg).includes('Không thể lưu') || String(msg).includes('Could not save') || String(msg).includes('Dữ liệu lưu cũ') || String(msg).includes('Stored data is invalid');
+        if (isStorageError) setTimeout(() => { storageFailurePending = false; }, 0);
+        else { storageFailurePending = false; return; }
+      }
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = msg;
+      box.classList.remove('translate-y-20', 'opacity-0');
+      box.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('translate-y-20', 'opacity-0');
+        box.classList.remove('translate-y-0', 'opacity-100');
+      }, 2700);
+    }
+
+    // Confirm Modal
+    function openConfirm(msg, onConfirm) {
+      document.getElementById('modal-confirm-msg').textContent = msg;
+      appState.confirmCallback = onConfirm;
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      appState.confirmCallback = null;
+    }
+
+    // Storage Persistence: synchronous primary store + best-effort IndexedDB recovery snapshot.
+    const STORAGE_SCHEMA_VERSION = 2;
+    const IDB_NAME = 'kessai-recovery';
+    const IDB_STORE = 'snapshots';
+    let storageFailurePending = false;
+
+    function isPlainObject(value) {
+      return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+    }
+
+    function isValidISODate(value) {
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      const [year, month, day] = value.split('-').map(Number);
+      const date = new Date(year, month - 1, day);
+      return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+    }
+
+    function isValidTransaction(tx) {
+      if (!isPlainObject(tx)) return false;
+      const amount = Number(tx.amount);
+      return typeof tx.id === 'string' && tx.id.length > 0 &&
+        isValidISODate(tx.date) && Number.isSafeInteger(amount) && amount > 0 &&
+        ['cash', 'transfer', 'qr', 'card', 'savings'].includes(tx.method || 'cash') &&
+        CATEGORY_KEYS.includes(tx.category);
+    }
+
+    function isValidMoneyMap(value) {
+      return isPlainObject(value) && Object.entries(value).every(([key, amount]) =>
+        /^\d{4}-\d{2}$/.test(key) && Number.isSafeInteger(Number(amount)) && Number(amount) >= 0
+      );
+    }
+
+    function sanitizeMoneyMap(value) {
+      const clean = {};
+      Object.entries(value).forEach(([key, amount]) => {
+        if (/^\d{4}-\d{2}$/.test(key) && Number.isSafeInteger(Number(amount)) && Number(amount) >= 0) {
+          clean[key] = Number(amount);
+        }
+      });
+      return clean;
+    }
+
+    function getBackupPayload() {
+      return {
+        app: 'KEßAI',
+        schemaVersion: STORAGE_SCHEMA_VERSION,
+        exportedAt: new Date().toISOString(),
+        data: {
+          lang: appState.lang,
+          expenses: appState.expenses,
+          budgets: appState.budgets,
+          incomes: appState.incomes
+        }
+      };
+    }
+
+    function openRecoveryDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
+        const request = indexedDB.open(IDB_NAME, 1);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('IndexedDB open failed'));
+      });
+    }
+
+    async function saveRecoverySnapshot() {
+      try {
+        const db = await openRecoveryDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put({ id: 'latest', savedAt: Date.now(), payload: getBackupPayload() });
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error || new Error('Snapshot failed'));
+          tx.onabort = () => reject(tx.error || new Error('Snapshot aborted'));
+        });
+        db.close();
+      } catch (error) {
+        console.warn('KEßAI recovery snapshot unavailable:', error);
+      }
+    }
+
+    function saveState() {
+      const values = {
+        [STORAGE_KEYS.LANG]: appState.lang,
+        [STORAGE_KEYS.EXPENSES]: JSON.stringify(appState.expenses),
+        [STORAGE_KEYS.BUDGETS]: JSON.stringify(appState.budgets),
+        [STORAGE_KEYS.INCOMES]: JSON.stringify(appState.incomes)
+      };
+      const previous = {};
+      try {
+        Object.keys(values).forEach((key) => { previous[key] = localStorage.getItem(key); });
+        Object.entries(values).forEach(([key, value]) => localStorage.setItem(key, value));
+        saveRecoverySnapshot();
+        return true;
+      } catch (error) {
+        console.error('Storage save error:', error);
+        try {
+          Object.entries(previous).forEach(([key, value]) => {
+            if (value === null) localStorage.removeItem(key);
+            else localStorage.setItem(key, value);
+          });
+          appState.lang = previous[STORAGE_KEYS.LANG] === 'en' ? 'en' : previous[STORAGE_KEYS.LANG] === 'vi' ? 'vi' : appState.lang;
+          const oldExpenses = previous[STORAGE_KEYS.EXPENSES] ? JSON.parse(previous[STORAGE_KEYS.EXPENSES]) : [];
+          const oldBudgets = previous[STORAGE_KEYS.BUDGETS] ? JSON.parse(previous[STORAGE_KEYS.BUDGETS]) : {};
+          const oldIncomes = previous[STORAGE_KEYS.INCOMES] ? JSON.parse(previous[STORAGE_KEYS.INCOMES]) : {};
+          if (Array.isArray(oldExpenses) && oldExpenses.every(isValidTransaction)) appState.expenses = oldExpenses;
+          if (isPlainObject(oldBudgets)) appState.budgets = sanitizeMoneyMap(oldBudgets);
+          if (isPlainObject(oldIncomes)) appState.incomes = sanitizeMoneyMap(oldIncomes);
+        } catch (rollbackError) {
+          console.error('Storage rollback failed:', rollbackError);
+        }
+        storageFailurePending = true;
+        showToast(appState.lang === 'vi'
+          ? 'Không thể lưu dữ liệu. Bộ nhớ trình duyệt có thể đã đầy. Hãy xuất JSON backup và thử lại.'
+          : 'Could not save data. Browser storage may be full. Export a JSON backup and try again.');
+        return false;
+      }
+    }
+
+    function loadState() {
+      try {
+        const savedLang = localStorage.getItem(STORAGE_KEYS.LANG);
+        if (savedLang === 'vi' || savedLang === 'en') appState.lang = savedLang;
+        const rawExp = localStorage.getItem(STORAGE_KEYS.EXPENSES);
+        const rawBud = localStorage.getItem(STORAGE_KEYS.BUDGETS);
+        const rawInc = localStorage.getItem(STORAGE_KEYS.INCOMES);
+        if (rawExp) {
+          const parsed = JSON.parse(rawExp);
+          if (!Array.isArray(parsed) || !parsed.every(isValidTransaction)) throw new Error('Stored transaction data is invalid');
+          appState.expenses = parsed;
+        } else appState.expenses = [];
+        appState.budgets = rawBud ? JSON.parse(rawBud) : {};
+        appState.incomes = rawInc ? JSON.parse(rawInc) : {};
+        if (!isValidMoneyMap(appState.budgets) || !isValidMoneyMap(appState.incomes)) throw new Error('Stored financial settings are invalid');
+        appState.budgets = sanitizeMoneyMap(appState.budgets);
+        appState.incomes = sanitizeMoneyMap(appState.incomes);
+      } catch (error) {
+        console.error('Storage load error:', error);
+        appState.expenses = [];
+        appState.budgets = {};
+        appState.incomes = {};
+        storageFailurePending = true;
+        showToast(appState.lang === 'vi'
+          ? 'Dữ liệu lưu cũ không hợp lệ. Không ghi đè dữ liệu gốc, hãy kiểm tra hoặc khôi phục từ JSON backup.'
+          : 'Stored data is invalid. Original browser data was not intentionally overwritten. Check or restore a JSON backup.');
+      }
+    }
+
+    async function restoreRecoverySnapshot() {
+      try {
+        const db = await openRecoveryDB();
+        const snapshot = await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const request = tx.objectStore(IDB_STORE).get('latest');
+          request.onsuccess = () => resolve(request.result || null);
+          request.onerror = () => reject(request.error || new Error('Recovery snapshot read failed'));
+        });
+        db.close();
+        if (!snapshot || !snapshot.payload) {
+          showToast(appState.lang === 'vi' ? 'Chưa có bản lưu phục hồi trên trình duyệt này.' : 'No local recovery snapshot is available on this browser.');
+          return;
+        }
+        const restored = validateBackup(snapshot.payload);
+        const savedAt = new Date(snapshot.savedAt).toLocaleString(appState.lang === 'vi' ? 'vi-VN' : 'en-US');
+        openConfirm(appState.lang === 'vi'
+          ? `Khôi phục bản lưu cục bộ lúc ${savedAt} với ${restored.expenses.length} giao dịch? Dữ liệu hiện tại sẽ bị thay thế.`
+          : `Restore the local snapshot from ${savedAt} containing ${restored.expenses.length} transactions? Current data will be replaced.`, () => {
+            const previous = { ...appState };
+            appState.lang = restored.lang;
+            appState.expenses = restored.expenses;
+            appState.budgets = restored.budgets;
+            appState.incomes = restored.incomes;
+            if (!saveState()) appState = previous;
+            document.documentElement.lang = appState.lang;
+            renderApp();
+            if (!storageFailurePending) showToast(appState.lang === 'vi' ? 'Đã khôi phục bản lưu cục bộ.' : 'Local recovery snapshot restored.');
+          });
+      } catch (error) {
+        console.error('Local recovery failed:', error);
+        showToast((appState.lang === 'vi' ? 'Không thể khôi phục bản lưu: ' : 'Local recovery failed: ') + error.message);
+      }
+    }
+
+    function exportFullBackup() {
+      const payload = getBackupPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `KESSAI-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(appState.lang === 'vi' ? 'Đã xuất bản sao lưu JSON đầy đủ.' : 'Full JSON backup exported.');
+    }
+
+    function validateBackup(payload) {
+      if (!isPlainObject(payload) || payload.app !== 'KEßAI' || !isPlainObject(payload.data)) {
+        throw new Error('This is not a valid KEßAI backup file.');
+      }
+      if (payload.schemaVersion && (payload.schemaVersion < 1 || payload.schemaVersion > STORAGE_SCHEMA_VERSION)) {
+        throw new Error('This backup was created by an unsupported app version.');
+      }
+      const data = payload.data;
+      if (!Array.isArray(data.expenses) || !isValidMoneyMap(data.budgets) || !isValidMoneyMap(data.incomes)) {
+        throw new Error('Backup structure is incomplete or invalid.');
+      }
+      const expenses = data.expenses.filter(isValidTransaction);
+      if (expenses.length !== data.expenses.length) throw new Error('Backup contains invalid transactions. Nothing was imported.');
+      if (data.lang && !['vi', 'en'].includes(data.lang)) throw new Error('Backup language value is invalid.');
+      return { lang: data.lang || appState.lang, expenses, budgets: sanitizeMoneyMap(data.budgets), incomes: sanitizeMoneyMap(data.incomes) };
+    }
+
+    function restoreFullBackup(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const restored = validateBackup(JSON.parse(String(reader.result)));
+          openConfirm(appState.lang === 'vi'
+            ? `Khôi phục sẽ thay thế dữ liệu hiện tại bằng ${restored.expenses.length} giao dịch trong file backup. Hãy chắc chắn đã xuất backup hiện tại. Tiếp tục?`
+            : `Restore will replace current data with ${restored.expenses.length} transactions from this backup. Make sure you exported a backup of current data. Continue?`, () => {
+              const previous = { ...appState };
+              appState.lang = restored.lang;
+              appState.expenses = restored.expenses;
+              appState.budgets = restored.budgets;
+              appState.incomes = restored.incomes;
+              if (!saveState()) {
+                appState = previous;
+                renderApp();
+                return;
+              }
+              document.documentElement.lang = appState.lang;
+              renderApp();
+              showToast(appState.lang === 'vi' ? 'Đã khôi phục dữ liệu từ backup.' : 'Backup restored successfully.');
+            });
+        } catch (error) {
+          showToast((appState.lang === 'vi' ? 'Không thể khôi phục: ' : 'Restore failed: ') + error.message);
+        }
+      };
+      reader.onerror = () => showToast(appState.lang === 'vi' ? 'Không đọc được file backup.' : 'Could not read backup file.');
+      reader.readAsText(file);
+    }
+
+    // Seed Bilingual Sample Data for Selected Month (Default 2026-12)
+    function seedSampleData(notify = true) {
+      const ym = appState.selectedMonth || DEFAULT_MONTH;
+      const samples = [
+        {
+          id: 'ks-' + Date.now() + '-1',
+          titleVi: 'Tiền thuê căn hộ & phí quản lý',
+          titleEn: 'Apartment Rent & Management Fee',
+          amount: 5500000,
+          date: `${ym}-02`,
+          category: 'bills',
+          method: 'transfer'
+        },
+        {
+          id: 'ks-' + Date.now() + '-2',
+          titleVi: 'Gửi tiết kiệm tích lũy định kỳ',
+          titleEn: 'Monthly Automated Savings Deposit',
+          amount: 3500000,
+          date: `${ym}-03`,
+          category: 'savings_deposit',
+          method: 'savings'
+        },
+        {
+          id: 'ks-' + Date.now() + '-3',
+          titleVi: 'Mua sắm siêu thị cuối tuần',
+          titleEn: 'Weekend Supermarket Groceries',
+          amount: 920000,
+          date: `${ym}-05`,
+          category: 'shopping',
+          method: 'card'
+        },
+        {
+          id: 'ks-' + Date.now() + '-4',
+          titleVi: 'Cà phê sáng & ăn trưa văn phòng',
+          titleEn: 'Morning Coffee & Office Lunch',
+          amount: 145000,
+          date: `${ym}-06`,
+          category: 'food',
+          method: 'qr'
+        },
+        {
+          id: 'ks-' + Date.now() + '-5',
+          titleVi: 'Đổ xăng & gửi xe nội đô',
+          titleEn: 'Fuel Refill & Downtown Parking',
+          amount: 120000,
+          date: `${ym}-08`,
+          category: 'transport',
+          method: 'cash'
+        },
+        {
+          id: 'ks-' + Date.now() + '-6',
+          titleVi: 'Hóa đơn điện, nước & Internet',
+          titleEn: 'Electricity, Water & Fiber Internet',
+          amount: 880000,
+          date: `${ym}-10`,
+          category: 'bills',
+          method: 'transfer'
+        },
+        {
+          id: 'ks-' + Date.now() + '-7',
+          titleVi: 'Ăn tối cùng bạn bè (VietQR)',
+          titleEn: 'Dinner with Friends (QR Pay)',
+          amount: 460000,
+          date: `${ym}-11`,
+          category: 'food',
+          method: 'qr'
+        },
+        {
+          id: 'ks-' + Date.now() + '-8',
+          titleVi: 'Gửi tiết kiệm quỹ dự phòng khẩn cấp',
+          titleEn: 'Emergency Reserve Savings Deposit',
+          amount: 1500000,
+          date: `${ym}-12`,
+          category: 'savings_deposit',
+          method: 'savings'
+        },
+        {
+          id: 'ks-' + Date.now() + '-9',
+          titleVi: 'Khám sức khỏe định kỳ & nhà thuốc',
+          titleEn: 'Dental Checkup & Pharmacy',
+          amount: 550000,
+          date: `${ym}-13`,
+          category: 'health',
+          method: 'card'
+        },
+        {
+          id: 'ks-' + Date.now() + '-10',
+          titleVi: 'Vé xem phim & sách thiết kế',
+          titleEn: 'Cinema Tickets & Design Books',
+          amount: 340000,
+          date: `${ym}-14`,
+          category: 'entertainment',
+          method: 'cash'
+        }
+      ];
+
+      if (!appState.budgets[ym]) {
+        appState.budgets[ym] = DEFAULT_BUDGET;
+      }
+
+      appState.expenses = [...samples, ...appState.expenses];
+      saveState();
+      renderApp();
+
+      if (notify) {
+        showToast(t().toastSeeded(ym));
+      }
+    }
+
+    // Resolve transaction display title dynamically according to active language
+    function getTxDisplayTitle(tx) {
+      if (appState.lang === 'en') {
+        return tx.titleEn || tx.title || tx.titleVi || '';
+      }
+      return tx.titleVi || tx.title || tx.titleEn || '';
+    }
+
+    // Switch Language Instantly (VI / EN)
+    function setLanguage(lang) {
+      if (lang !== 'vi' && lang !== 'en') return;
+      const previousLang = appState.lang;
+      appState.lang = lang;
+      if (!saveState()) {
+        appState.lang = previousLang;
+        document.documentElement.lang = previousLang;
+        renderApp();
+        return;
+      }
+      document.documentElement.lang = lang;
+      renderApp();
+    }
+
+    // Update Language Toggle Pill Styling & Static Translations
+    function applyStaticTranslations() {
+      const dict = t();
+      const btnVi = document.getElementById('lang-btn-vi');
+      const btnEn = document.getElementById('lang-btn-en');
+
+      if (appState.lang === 'vi') {
+        btnVi.className = 'font-display-num px-3 py-1.5 text-xs tracking-wider bg-e8-green text-e8-bg cursor-pointer';
+        btnEn.className = 'font-display-num px-3 py-1.5 text-xs tracking-wider bg-e8-bg text-e8-green hover:bg-e8-greenSoft cursor-pointer';
+      } else {
+        btnEn.className = 'font-display-num px-3 py-1.5 text-xs tracking-wider bg-e8-green text-e8-bg cursor-pointer';
+        btnVi.className = 'font-display-num px-3 py-1.5 text-xs tracking-wider bg-e8-bg text-e8-green hover:bg-e8-greenSoft cursor-pointer';
+      }
+
+      document.getElementById('header-subtitle').textContent = dict.headerSubtitle;
+      document.getElementById('month-display-text').textContent = formatMonthLabel(appState.selectedMonth);
+      renderMonthDropdown();
+      document.getElementById('btn-budget-label').textContent = dict.budgetBtn;
+      document.getElementById('tab-label-ledger').textContent = dict.tabLedger;
+      document.getElementById('tab-label-analytics').textContent = dict.tabAnalytics;
+      document.getElementById('export-opt-xlsx-title').textContent = dict.exportOptXlsxTitle;
+      document.getElementById('export-opt-xlsx-sub').textContent = dict.exportOptXlsxSub;
+      document.getElementById('export-opt-csv-title').textContent = dict.exportOptCsvTitle;
+      document.getElementById('export-opt-csv-sub').textContent = dict.exportOptCsvSub;
+
+      // KPIs
+      document.getElementById('kpi1-title').textContent = dict.kpi1Title;
+      document.getElementById('kpi1-budget-label').textContent = dict.kpi1BudgetLabel;
+      document.getElementById('kpi2-title').textContent = dict.kpi2Title;
+      document.getElementById('kpi2-sub').textContent = dict.kpi2Sub;
+      document.getElementById('kpi3-title').textContent = dict.kpi3Title;
+      document.getElementById('kpi4-title').textContent = dict.kpi4Title;
+      document.getElementById('kpi4-sub').textContent = dict.kpi4Sub;
+      document.getElementById('outflow-bar-heading').textContent = dict.outflowHeading;
+
+      // Form
+      const isEditing = Boolean(document.getElementById('tx-edit-id').value);
+      document.getElementById('form-section-title').textContent = isEditing ? dict.formEditTitle : dict.formAddTitle;
+      document.getElementById('btn-cancel-edit').textContent = dict.cancelEdit;
+      document.getElementById('label-tx-title').innerHTML = `${dict.labelTitle} <span class="text-e8-orange">*</span>`;
+      document.getElementById('tx-title').placeholder = dict.placeholderTitle;
+      document.getElementById('label-tx-amount').innerHTML = `${dict.labelAmount} <span class="text-e8-orange">*</span>`;
+      document.getElementById('label-tx-date').innerHTML = `${dict.labelDate} <span class="text-e8-orange">*</span>`;
+      document.getElementById('label-tx-category').textContent = dict.labelCategory;
+      document.getElementById('label-tx-method').innerHTML = `${dict.labelMethod} <span class="text-e8-orange">*</span>`;
+      document.getElementById('tag-btn-cash').textContent = dict.tagCash;
+      document.getElementById('tag-btn-transfer').textContent = dict.tagTransfer;
+      document.getElementById('tag-btn-qr').textContent = dict.tagQr;
+      document.getElementById('tag-btn-card').textContent = dict.tagCard;
+      document.getElementById('tag-btn-savings').textContent = dict.tagSavings;
+      document.getElementById('btn-submit-tx').textContent = isEditing ? dict.btnUpdateTx : dict.btnSaveTx;
+
+      // Populate Category Select & Category Filter Select while preserving chosen values
+      const formCatSelect = document.getElementById('tx-category');
+      const prevFormCat = formCatSelect.value || 'food';
+      formCatSelect.innerHTML = CATEGORY_KEYS.map(
+        (key) => `<option value="${key}">${dict.categories[key]}</option>`
+      ).join('');
+      formCatSelect.value = CATEGORY_KEYS.includes(prevFormCat) ? prevFormCat : 'food';
+
+      const filterCatSelect = document.getElementById('ledger-category-filter');
+      filterCatSelect.innerHTML =
+        `<option value="all">${dict.allCategories}</option>` +
+        CATEGORY_KEYS.map((key) => `<option value="${key}">${dict.categories[key]}</option>`).join('');
+      filterCatSelect.value = appState.filterCategory;
+
+      // Ledger Header & Empty State
+      document.getElementById('ledger-section-title').textContent = dict.ledgerTitle;
+      document.getElementById('btn-clear-month').textContent = dict.btnClearMonth;
+      document.getElementById('ledger-search').placeholder = dict.searchPlaceholder;
+      document.getElementById('filtered-subtotal-label').textContent = dict.filteredSubtotal;
+      document.getElementById('empty-state-title').textContent = dict.emptyTitle;
+      document.getElementById('empty-state-sub').textContent = dict.emptySub;
+
+      // Analytics Tab Static Labels
+      document.getElementById('analytics-main-title').textContent = dict.analyticsTitle;
+      document.getElementById('analytics-main-sub').textContent = dict.analyticsSub;
+      document.getElementById('btn-export-excel-label').textContent = dict.exportExcelBtn;
+      document.getElementById('advisor-heading').textContent = dict.advisorHeading;
+      document.getElementById('advisor-sub').textContent = dict.advisorSub;
+      document.getElementById('label-monthly-income').textContent = dict.labelMonthlyIncome;
+      document.getElementById('btn-save-income').textContent = dict.btnSaveIncome;
+      document.getElementById('btn-reset-income').textContent = dict.btnResetIncome;
+      document.getElementById('income-empty-text').textContent = dict.incomeEmptyText;
+
+      document.getElementById('cf-label-income').textContent = dict.cfIncome;
+      document.getElementById('cf-sub-income').textContent = dict.cfIncomeSub;
+      document.getElementById('cf-label-spending').textContent = dict.cfSpending;
+      document.getElementById('cf-label-savings').textContent = dict.cfSavings;
+      document.getElementById('cf-label-surplus').textContent = dict.cfSurplus;
+      document.getElementById('cf-sub-surplus').textContent = dict.cfSurplusSub;
+      document.getElementById('benchmark-bar-title').textContent = dict.benchmarkTitle;
+
+      document.getElementById('fh-label-1').textContent = dict.fhLabel1;
+      document.getElementById('fh-sub-1').textContent = dict.fhSub1;
+      document.getElementById('fh-label-2').textContent = dict.fhLabel2;
+      document.getElementById('fh-sub-2').textContent = dict.fhSub2;
+      document.getElementById('fh-label-3').textContent = dict.fhLabel3;
+      document.getElementById('fh-sub-3').textContent = dict.fhSub3;
+      document.getElementById('fh-label-4').textContent = dict.fhLabel4;
+      document.getElementById('fh-sub-4').textContent = dict.fhSub4(getDaysInMonth(appState.selectedMonth));
+
+      document.getElementById('donut-section-title').textContent = dict.donutTitle;
+      document.getElementById('donut-hint').textContent = dict.donutHint;
+      document.getElementById('cat-ranking-title').textContent = dict.catRankingTitle;
+
+      // Year-to-Date / Full-Year Labels
+      document.getElementById('ytd-heading').textContent = dict.ytdHeading;
+      document.getElementById('ytd-sub').textContent = dict.ytdSub;
+      document.getElementById('ytd-mode-ytd').textContent = dict.ytdModeYtd;
+      document.getElementById('ytd-mode-full').textContent = dict.ytdModeFull;
+      document.getElementById('ytd-kpi1-label').textContent = dict.ytdKpi1Label;
+      document.getElementById('ytd-kpi2-label').textContent = dict.ytdKpi2Label;
+      document.getElementById('ytd-kpi3-label').textContent = dict.ytdKpi3Label;
+      document.getElementById('ytd-kpi4-label').textContent = dict.ytdKpi4Label;
+      document.getElementById('ytd-chart-title').textContent = dict.ytdChartTitle;
+      document.getElementById('ytd-top-cat-title').textContent = dict.ytdTopCatTitle;
+      document.getElementById('ytd-th-month').textContent = dict.ytdThMonth;
+      document.getElementById('ytd-th-income').textContent = dict.ytdThIncome;
+      document.getElementById('ytd-th-spend').textContent = dict.ytdThSpend;
+      document.getElementById('ytd-th-save').textContent = dict.ytdThSave;
+      document.getElementById('ytd-th-rate').textContent = dict.ytdThRate;
+
+      // Modals
+      document.getElementById('modal-budget-title').textContent = dict.modalBudgetTitle;
+      document.getElementById('modal-budget-label').textContent = dict.modalBudgetLabel;
+      document.getElementById('modal-budget-cancel').textContent = dict.modalCancel;
+      document.getElementById('modal-budget-save').textContent = dict.modalSaveBudget;
+      document.getElementById('modal-confirm-heading').textContent = dict.modalConfirmHeading;
+      document.getElementById('modal-confirm-cancel').textContent = dict.modalCancel;
+      document.getElementById('modal-confirm-ok').textContent = dict.modalConfirmOk;
+    }
+
+    // Switch Tabs
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      const pLedger = document.getElementById('panel-ledger');
+      const pAnalytics = document.getElementById('panel-analytics');
+      const bLedger = document.getElementById('nav-tab-ledger');
+      const bAnalytics = document.getElementById('nav-tab-analytics');
+
+      if (tabName === 'analytics') {
+        pLedger.classList.add('hidden');
+        pAnalytics.classList.remove('hidden');
+        bLedger.className = 'e8-btn e8-btn-outline px-4 py-2.5 text-xs sm:text-sm flex items-center gap-2';
+        bAnalytics.className = 'e8-btn px-4 py-2.5 text-xs sm:text-sm flex items-center gap-2 bg-e8-green text-e8-bg e8-shadow-orange';
+        bLedger.setAttribute('aria-selected', 'false');
+        bAnalytics.setAttribute('aria-selected', 'true');
+      } else {
+        pAnalytics.classList.add('hidden');
+        pLedger.classList.remove('hidden');
+        bAnalytics.className = 'e8-btn e8-btn-outline px-4 py-2.5 text-xs sm:text-sm flex items-center gap-2';
+        bLedger.className = 'e8-btn px-4 py-2.5 text-xs sm:text-sm flex items-center gap-2 bg-e8-green text-e8-bg e8-shadow-orange';
+        bAnalytics.setAttribute('aria-selected', 'false');
+        bLedger.setAttribute('aria-selected', 'true');
+      }
+    }
+
+    // Select Payment / Allocation Tag in Form (with auto-sync between Savings & Savings Deposit)
+    function selectMethodTag(methodId, skipCategoryAutoSync = false) {
+      document.getElementById('tx-method').value = methodId;
+      document.querySelectorAll('.tag-selector-btn').forEach((btn) => {
+        const m = btn.getAttribute('data-method');
+        btn.classList.remove('bg-e8-green', 'bg-e8-orange', 'text-e8-bg', 'bg-e8-bg', 'text-e8-green', 'shadow-[inset_0_0_0_2px_#FF751F]');
+        if (m === methodId) {
+          if (m === 'cash') {
+            btn.classList.add('bg-e8-green', 'text-e8-bg');
+          } else if (m === 'savings') {
+            btn.classList.add('bg-e8-green', 'text-e8-bg', 'shadow-[inset_0_0_0_2px_#FF751F]');
+          } else {
+            btn.classList.add('bg-e8-orange', 'text-e8-bg');
+          }
+        } else {
+          btn.classList.add('bg-e8-bg', 'text-e8-green');
+        }
+      });
+
+      if (!skipCategoryAutoSync) {
+        const catSelect = document.getElementById('tx-category');
+        if (methodId === 'savings') {
+          catSelect.value = 'savings_deposit';
+        } else if (catSelect.value === 'savings_deposit') {
+          catSelect.value = 'food';
+        }
+      }
+    }
+
+    function bumpAmount(delta) {
+      const inp = document.getElementById('tx-amount');
+      const cur = parseDots(inp.value);
+      inp.value = formatDots(cur + delta);
+      inp.focus();
+    }
+
+    function syncFormDefaultDate() {
+      if (document.getElementById('tx-edit-id').value) return;
+      const ym = appState.selectedMonth || DEFAULT_MONTH;
+      const now = new Date();
+      const currentYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const day = ym === currentYm ? String(now.getDate()).padStart(2, '0') : '01';
+      document.getElementById('tx-date').value = `${ym}-${day}`;
+    }
+
+    function resetToDefaultMonth() {
+      appState.selectedMonth = DEFAULT_MONTH;
+      appState.pickerYear = Number(DEFAULT_MONTH.slice(0, 4));
+      document.getElementById('month-picker').value = DEFAULT_MONTH;
+      syncFormDefaultDate();
+      renderApp();
+    }
+
+    // Compute Monthly Metrics
+    function getMonthTransactions() {
+      const ym = appState.selectedMonth;
+      return appState.expenses
+        .filter((tx) => tx.date && tx.date.startsWith(ym))
+        .sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function computeMetrics(txList) {
+      let totalSpending = 0;
+      let cashTotal = 0;
+      let transferTotal = 0;
+      let qrTotal = 0;
+      let cardTotal = 0;
+      let savingsTotal = 0;
+
+      const counts = { cash: 0, transfer: 0, qr: 0, card: 0, savings: 0 };
+      const catTotals = {};
+      CATEGORY_KEYS.forEach((k) => (catTotals[k] = 0));
+
+      txList.forEach((tx) => {
+        const amt = Number(tx.amount) || 0;
+        const m = tx.method || 'cash';
+        if (m === 'savings') {
+          savingsTotal += amt;
+          counts.savings++;
+        } else {
+          totalSpending += amt;
+          if (m === 'cash') {
+            cashTotal += amt;
+            counts.cash++;
+          } else if (m === 'transfer') {
+            transferTotal += amt;
+            counts.transfer++;
+          } else if (m === 'qr') {
+            qrTotal += amt;
+            counts.qr++;
+          } else if (m === 'card') {
+            cardTotal += amt;
+            counts.card++;
+          }
+        }
+
+        const catKey = CATEGORY_KEYS.includes(tx.category)
+          ? tx.category
+          : m === 'savings'
+          ? 'savings_deposit'
+          : 'other';
+        catTotals[catKey] = (catTotals[catKey] || 0) + amt;
+      });
+
+      const cashlessTotal = transferTotal + qrTotal + cardTotal;
+      const totalOutflow = totalSpending + savingsTotal;
+
+      return {
+        totalSpending,
+        cashTotal,
+        transferTotal,
+        qrTotal,
+        cardTotal,
+        cashlessTotal,
+        savingsTotal,
+        totalOutflow,
+        counts,
+        catTotals
+      };
+    }
+
+    // Master Render Function
+    function renderApp() {
+      applyStaticTranslations();
+      const dict = t();
+      const ym = appState.selectedMonth;
+      document.getElementById('analytics-month-tag').textContent = ym;
+
+      const monthTxs = getMonthTransactions();
+      const metrics = computeMetrics(monthTxs);
+      const budgetTarget = Number(appState.budgets[ym]) || DEFAULT_BUDGET;
+
+      const {
+        totalSpending,
+        cashTotal,
+        transferTotal,
+        qrTotal,
+        cardTotal,
+        cashlessTotal,
+        savingsTotal,
+        totalOutflow,
+        counts,
+        catTotals
+      } = metrics;
+
+      // 1. KPI Cards
+      const budgetPct = budgetTarget > 0 ? (totalSpending / budgetTarget) * 100 : 0;
+      const remaining = budgetTarget - totalSpending;
+
+      document.getElementById('kpi1-amount').textContent = formatVND(totalSpending);
+      document.getElementById('kpi1-pct-badge').textContent = `${Math.round(budgetPct)}%`;
+      document.getElementById('kpi1-budget-val').textContent = formatVND(budgetTarget);
+
+      const pBar = document.getElementById('kpi1-progress-bar');
+      pBar.style.width = `${Math.min(100, Math.max(0, budgetPct))}%`;
+      if (budgetPct > 85) {
+        pBar.classList.remove('bg-e8-green');
+        pBar.classList.add('bg-e8-orange');
+      } else {
+        pBar.classList.add('bg-e8-green');
+        pBar.classList.remove('bg-e8-orange');
+      }
+
+      const remEl = document.getElementById('kpi1-remaining-text');
+      if (remaining >= 0) {
+        remEl.textContent = `${dict.kpi1Remaining} ${formatVND(remaining)}`;
+        remEl.className = 'text-[11px] mt-1.5 text-e8-green/80 font-medium';
+      } else {
+        remEl.textContent = `${dict.kpi1OverBudget} ${formatVND(Math.abs(remaining))}`;
+        remEl.className = 'text-[11px] mt-1.5 text-e8-orange font-bold';
+      }
+
+      const cashShare = totalOutflow > 0 ? Math.round((cashTotal / totalOutflow) * 100) : 0;
+      const cashlessShare = totalOutflow > 0 ? Math.round((cashlessTotal / totalOutflow) * 100) : 0;
+      const savingsShare = totalOutflow > 0 ? Math.max(0, 100 - cashShare - cashlessShare) : 0;
+
+      document.getElementById('kpi2-amount').textContent = formatVND(cashTotal);
+      document.getElementById('kpi2-share-badge').textContent = `${cashShare}%`;
+      document.getElementById('kpi2-count').textContent = `${counts.cash} ${dict.txUnit}`;
+
+      document.getElementById('kpi3-amount').textContent = formatVND(cashlessTotal);
+      document.getElementById('kpi3-share-badge').textContent = `${cashlessShare}%`;
+      document.getElementById('kpi3-transfer').textContent = formatVND(transferTotal);
+      document.getElementById('kpi3-qr').textContent = formatVND(qrTotal);
+      document.getElementById('kpi3-card').textContent = formatVND(cardTotal);
+
+      document.getElementById('kpi4-amount').textContent = formatVND(savingsTotal);
+      document.getElementById('kpi4-share-badge').textContent = `${savingsShare}%`;
+      document.getElementById('kpi4-count').textContent = `${counts.savings} ${dict.txUnit}`;
+
+      // 2. 3-Segment Proportional Outflow Bar
+      document.getElementById('legend-outflow-cash').textContent = `Cash: ${cashShare}%`;
+      document.getElementById('legend-outflow-cashless').textContent = `Cashless: ${cashlessShare}%`;
+      document.getElementById('legend-outflow-savings').textContent = `Savings: ${savingsShare}%`;
+
+      const barCash = document.getElementById('seg-bar-cash');
+      const barCashless = document.getElementById('seg-bar-cashless');
+      const barSavings = document.getElementById('seg-bar-savings');
+
+      if (totalOutflow <= 0) {
+        barCash.style.width = '34%';
+        barCashless.style.width = '33%';
+        barSavings.style.width = '33%';
+        barCash.textContent = 'CASH 0%';
+        barCashless.textContent = 'CASHLESS 0%';
+        barSavings.textContent = 'SAVINGS 0%';
+      } else {
+        barCash.style.width = `${cashShare}%`;
+        barCashless.style.width = `${cashlessShare}%`;
+        barSavings.style.width = `${savingsShare}%`;
+        barCash.textContent = cashShare >= 14 ? `CASH ${cashShare}%` : '';
+        barCashless.textContent = cashlessShare >= 16 ? `CASHLESS ${cashlessShare}%` : '';
+        barSavings.textContent = savingsShare >= 16 ? `SAVINGS ${savingsShare}%` : '';
+      }
+
+      // 3. Filter Pills & Transaction Ledger
+      renderFilterPills();
+      renderLedgerRows(monthTxs);
+
+      // 4. Analytics Tab & Savings Advisor
+      renderAnalyticsSection(metrics, budgetTarget);
+    }
+
+    function renderFilterPills() {
+      const dict = t();
+      const container = document.getElementById('filter-pills-container');
+      const keys = ['all', 'cash', 'cashless', 'transfer', 'qr', 'card', 'savings'];
+
+      container.innerHTML = keys
+        .map((k) => {
+          const isActive = appState.filterTag === k;
+          let cls = 'e8-btn px-3 py-1.5 text-xs ';
+          if (isActive) {
+            cls += ['cashless', 'transfer', 'qr', 'card'].includes(k)
+              ? 'bg-e8-orange text-e8-bg'
+              : 'bg-e8-green text-e8-bg';
+          } else {
+            cls += 'e8-btn-outline';
+          }
+          return `<button type="button" onclick="setFilterTag('${k}')" class="${cls}">${dict.filterLabels[k]}</button>`;
+        })
+        .join('');
+    }
+
+    function setFilterTag(tag) {
+      appState.filterTag = tag;
+      renderApp();
+    }
+
+    function renderLedgerRows(monthTxs) {
+      const dict = t();
+      const rowsEl = document.getElementById('ledger-rows');
+      const emptyEl = document.getElementById('ledger-empty');
+
+      const filtered = monthTxs.filter((tx) => {
+        if (appState.filterTag === 'cash' && tx.method !== 'cash') return false;
+        if (appState.filterTag === 'cashless' && !['transfer', 'qr', 'card'].includes(tx.method)) return false;
+        if (['transfer', 'qr', 'card', 'savings'].includes(appState.filterTag) && tx.method !== appState.filterTag) {
+          return false;
+        }
+        if (appState.filterCategory !== 'all' && tx.category !== appState.filterCategory) return false;
+
+        if (appState.searchQuery.trim() !== '') {
+          const q = appState.searchQuery.trim().toLowerCase();
+          const titleStr = getTxDisplayTitle(tx).toLowerCase();
+          const catStr = (dict.categories[tx.category] || '').toLowerCase();
+          if (!titleStr.includes(q) && !catStr.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const subSum = filtered.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+      document.getElementById('filtered-subtotal-val').textContent = formatVND(subSum);
+      document.getElementById('ledger-filter-summary').textContent = dict.filterSummary(
+        filtered.length,
+        monthTxs.length,
+        dict.filterLabels[appState.filterTag]
+      );
+
+      if (filtered.length === 0) {
+        rowsEl.innerHTML = '';
+        rowsEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      rowsEl.classList.remove('hidden');
+      emptyEl.classList.add('hidden');
+
+      rowsEl.innerHTML = filtered
+        .map((tx) => {
+          const m = tx.method || 'cash';
+          const isCashless = ['transfer', 'qr', 'card'].includes(m);
+          const isSavings = m === 'savings';
+          const title = getTxDisplayTitle(tx);
+          const catName = dict.categories[tx.category] || dict.categories.other;
+          const badgeLabel = dict.methodBadges[m] || dict.methodBadges.cash;
+
+          let badgeCls = 'bg-e8-green text-e8-bg border-e8-green';
+          if (isCashless) badgeCls = 'bg-e8-orange text-e8-bg border-e8-green';
+          if (isSavings) badgeCls = 'bg-savings-solid-hatch text-e8-bg border-e8-green';
+
+          const sign = isSavings ? '+' : '-';
+          const amtCls = isCashless ? 'text-e8-orange' : 'text-e8-green';
+
+          const parts = (tx.date || '').split('-');
+          const dayMonth = parts.length === 3 ? `${parts[2]}/${parts[1]}` : tx.date;
+          const yr = parts.length === 3 ? parts[0] : '';
+
+          return `
+            <div class="py-3.5 px-2 sm:px-3 hover:bg-e8-greenSoft/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start sm:items-center gap-3 min-w-0">
+                <div class="border-[1.5px] border-e8-green px-2 py-1 text-center min-w-[54px] bg-e8-bg shrink-0">
+                  <div class="font-display-num text-xs leading-tight">${dayMonth}</div>
+                  <div class="font-display-num text-[10px] text-e8-green/70">${yr}</div>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-semibold text-e8-green truncate" title="${escapeHTML(title)}">
+                    ${escapeHTML(title)}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                    <span class="font-display-num text-[10px] px-2 py-0.5 border ${badgeCls} tracking-wide">
+                      ${badgeLabel}
+                    </span>
+                    <span class="text-[11px] font-medium px-2 py-0.5 border border-e8-green/50 text-e8-green">
+                      ${escapeHTML(catName)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between sm:justify-end gap-3 pl-[66px] sm:pl-0 shrink-0">
+                <span class="font-display-num text-base sm:text-lg ${amtCls}">
+                  ${sign}${formatVND(tx.amount)}
+                </span>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="startEditTx('${tx.id}')" class="e8-btn e8-btn-outline px-2.5 py-1 text-xs">
+                    ${dict.editBtn}
+                  </button>
+                  <button type="button" onclick="deleteTx('${tx.id}')" class="e8-btn e8-btn-outline px-2.5 py-1 text-xs hover:bg-e8-orange hover:text-e8-bg">
+                    ${dict.deleteBtn}
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // Analytics Tab & Income-Based Savings Advisor
+    function toggleIncomeBox() {
+      appState.incomeBoxVisible = !appState.incomeBoxVisible;
+      const box = document.getElementById('income-input-box');
+      if (appState.incomeBoxVisible) {
+        box.classList.remove('hidden');
+        document.getElementById('income-input').focus();
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function applyIncomePreset(val) {
+      const inp = document.getElementById('income-input');
+      inp.value = formatDots(val);
+      inp.focus();
+    }
+
+    function clearMonthIncome() {
+      delete appState.incomes[appState.selectedMonth];
+      document.getElementById('income-input').value = '';
+      saveState();
+      renderApp();
+      showToast(t().toastIncomeReset);
+    }
+
+    function applySavingsRecommendation(gapAmount, planName) {
+      const ym = appState.selectedMonth;
+      const currentMetrics = computeMetrics(getMonthTransactions());
+      const income = Number(appState.incomes[ym]) || 0;
+      const available = Math.max(0, income - currentMetrics.totalSpending - currentMetrics.savingsTotal);
+      const amount = Math.min(Math.round(Number(gapAmount) || 0), available);
+      if (amount <= 0) {
+        showToast(t().toastPlanAlreadyMet);
+        return;
+      }
+
+      const newTx = {
+        id: 'ks-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        titleVi: `Gửi tiết kiệm (${planName})`,
+        titleEn: `Savings Deposit (${planName})`,
+        amount,
+        date: `${ym}-14`,
+        category: 'savings_deposit',
+        method: 'savings'
+      };
+
+      appState.expenses.unshift(newTx);
+      saveState();
+      renderApp();
+      showToast(t().toastAppliedPlan(formatVND(amount), planName));
+    }
+
+    function renderAnalyticsSection(metrics, budgetTarget) {
+      const dict = t();
+      const ym = appState.selectedMonth;
+      const {
+        totalSpending,
+        cashTotal,
+        transferTotal,
+        qrTotal,
+        cardTotal,
+        cashlessTotal,
+        savingsTotal,
+        totalOutflow,
+        catTotals
+      } = metrics;
+
+      // 1. Financial Health Metrics Cards
+      const incomeForRate = Number(appState.incomes[ym]) || 0;
+      const savingsRatePct = incomeForRate > 0 ? (savingsTotal / incomeForRate) * 100 : null;
+      const cashlessAdoptionPct = totalSpending > 0 ? (cashlessTotal / totalSpending) * 100 : 0;
+      const budgetUtilPct = budgetTarget > 0 ? (totalSpending / budgetTarget) * 100 : 0;
+      const daysInMonth = getDaysInMonth(ym);
+      const dailyAvgSpend = totalSpending / daysInMonth;
+
+      document.getElementById('fh-val-1').textContent = savingsRatePct === null ? 'N/A' : `${savingsRatePct.toFixed(1)}%`;
+      document.getElementById('fh-val-2').textContent = `${cashlessAdoptionPct.toFixed(1)}%`;
+      document.getElementById('fh-val-3').textContent = `${budgetUtilPct.toFixed(1)}%`;
+      document.getElementById('fh-val-4').textContent = formatVND(dailyAvgSpend);
+
+      // 2. Interactive SVG Donut Chart
+      const segments = [
+        { key: 'cash', label: dict.donutLegends.cash, amount: cashTotal, color: '#3D5919' },
+        { key: 'transfer', label: dict.donutLegends.transfer, amount: transferTotal, color: '#FF751F' },
+        { key: 'qr', label: dict.donutLegends.qr, amount: qrTotal, color: '#FF9E5E' },
+        { key: 'card', label: dict.donutLegends.card, amount: cardTotal, color: '#B84A07' },
+        { key: 'savings', label: dict.donutLegends.savings, amount: savingsTotal, color: '#6E9932' }
+      ];
+      renderDonutSVG(segments, totalOutflow);
+
+      // 3. Category % Ranking Horizontal Bar Chart
+      const income = Number(appState.incomes[ym]) || 0;
+      renderCategoryRanking(catTotals, totalOutflow, income);
+
+      // 3b. Year-to-Date / Full-Year Summary
+      renderAnnualSummarySection();
+
+      // 4. Income & Savings Advisor
+      const incomeInputEl = document.getElementById('income-input');
+      if (document.activeElement !== incomeInputEl) {
+        incomeInputEl.value = income > 0 ? formatDots(income) : '';
+      }
+
+      const toggleBtn = document.getElementById('btn-toggle-income');
+      const emptyBox = document.getElementById('income-empty-state');
+      const resultsPanel = document.getElementById('advisor-results-panel');
+
+      if (income <= 0) {
+        toggleBtn.textContent = dict.toggleIncomeBtn;
+        emptyBox.classList.remove('hidden');
+        resultsPanel.classList.add('hidden');
+        return;
+      }
+
+      toggleBtn.textContent = dict.toggleIncomeSet(formatVND(income));
+      emptyBox.classList.add('hidden');
+      resultsPanel.classList.remove('hidden');
+
+      const spendOfIncomePct = (totalSpending / income) * 100;
+      const saveOfIncomePct = (savingsTotal / income) * 100;
+      const surplus = income - totalSpending - savingsTotal;
+
+      document.getElementById('cf-val-income').textContent = formatVND(income);
+      document.getElementById('cf-val-spending').textContent = formatVND(totalSpending);
+      document.getElementById('cf-sub-spending').textContent = `${spendOfIncomePct.toFixed(1)}${dict.ofIncome}`;
+      document.getElementById('cf-val-savings').textContent = formatVND(savingsTotal);
+      document.getElementById('cf-sub-savings').textContent = `${saveOfIncomePct.toFixed(1)}${dict.ofIncome}`;
+
+      const surplusEl = document.getElementById('cf-val-surplus');
+      surplusEl.textContent = formatVND(surplus);
+      surplusEl.className = `font-display-num text-base sm:text-lg mt-0.5 truncate ${surplus < 0 ? 'text-e8-orange' : 'text-e8-green'}`;
+
+      // 3 Tailored Plans
+      const preSavingsSurplus = income - totalSpending;
+      const safeAmt = Math.round(income * 0.2);
+      const growthAmt = Math.round(income * 0.3);
+      let optAmt = 0;
+      let optPct = 0;
+      let optDesc = '';
+
+      if (surplus > 0) {
+        optAmt = Math.round(preSavingsSurplus * 0.8);
+        optPct = (optAmt / income) * 100;
+        optDesc = dict.tiers.optimal.descPos;
+      } else {
+        optAmt = 0;
+        optPct = 0;
+        optDesc = dict.tiers.optimal.descNeg;
+      }
+
+      const plans = [
+        {
+          code: dict.tiers.conservative.code,
+          name: dict.tiers.conservative.name,
+          pctLabel: '20.0%',
+          targetAmt: safeAmt,
+          desc: dict.tiers.conservative.desc,
+          highlight: false
+        },
+        {
+          code: dict.tiers.growth.code,
+          name: dict.tiers.growth.name,
+          pctLabel: '30.0%',
+          targetAmt: growthAmt,
+          desc: dict.tiers.growth.desc,
+          highlight: true
+        },
+        {
+          code: dict.tiers.optimal.code,
+          name: dict.tiers.optimal.name,
+          pctLabel: `${optPct.toFixed(1)}%`,
+          targetAmt: optAmt,
+          desc: optDesc,
+          highlight: false
+        }
+      ];
+
+      document.getElementById('savings-plans-grid').innerHTML = plans
+        .map((p) => {
+          const gap = Math.max(0, p.targetAmt - savingsTotal);
+          const applyAmount = Math.min(gap, Math.max(0, surplus));
+          const achieved = savingsTotal >= p.targetAmt;
+          const noAllocatableSurplus = !achieved && applyAmount <= 0;
+          const statusBadge = achieved
+            ? `<span class="font-display-num text-[10px] px-1.5 py-0.5 bg-e8-green text-e8-bg uppercase">${dict.tierAchieved}</span>`
+            : noAllocatableSurplus
+            ? `<span class="text-[11px] font-bold text-e8-orange">${appState.lang === 'vi' ? 'Chưa có dư địa' : 'No surplus'}</span>`
+            : `<span class="text-[11px] font-bold text-e8-orange">${dict.tierGap(formatVND(gap))}</span>`;
+
+          return `
+            <div class="border-[1.5px] border-e8-green p-4 flex flex-col justify-between ${p.highlight ? 'bg-e8-orangeSoft/60 e8-shadow-orange' : 'bg-e8-bg'}">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="font-display-num text-[10px] px-1.5 py-0.5 ${p.highlight ? 'bg-e8-orange text-e8-bg' : 'bg-e8-green text-e8-bg'}">${p.code}</span>
+                  ${statusBadge}
+                </div>
+                <div class="text-sm font-bold text-e8-green">${escapeHTML(p.name)}</div>
+                <div class="flex items-baseline gap-2 my-1.5">
+                  <span class="font-display-num text-2xl ${p.highlight ? 'text-e8-orange' : 'text-e8-green'}">${p.pctLabel}</span>
+                  <span class="font-display-num text-sm text-e8-green/85">≈ ${formatVND(p.targetAmt)}</span>
+                </div>
+                <p class="text-xs text-e8-green/80 leading-relaxed mb-3">${escapeHTML(p.desc)}</p>
+              </div>
+              ${achieved ? `<div class="text-[11px] font-bold text-e8-green border border-e8-green px-2 py-2 text-center">${dict.tierAchieved}</div>` : noAllocatableSurplus ? `<div class="text-[11px] font-bold text-e8-orange border border-e8-orange px-2 py-2 text-center">${appState.lang === 'vi' ? 'Không còn khoản dư để phân bổ' : 'No unallocated surplus available'}</div>` : `<button type="button" onclick="applySavingsRecommendation(${applyAmount}, '${escapeHTML(p.name)}')" class="e8-btn ${p.highlight ? 'e8-btn-accent' : 'e8-btn-outline'} w-full py-2 px-3 text-xs">+ ${dict.applyToLedger} (${formatVND(applyAmount)})</button>`}
+            </div>
+          `;
+        })
+        .join('');
+
+      // Benchmark Progress Bar (Actual vs 20%)
+      const benchPct = Math.min(100, Math.max(0, (saveOfIncomePct / 20) * 100));
+      document.getElementById('benchmark-bar-ratio').textContent = dict.benchmarkRatio(
+        saveOfIncomePct.toFixed(1),
+        '20.0'
+      );
+      document.getElementById('benchmark-bar-fill').style.width = `${benchPct}%`;
+
+      const fbEl = document.getElementById('advisor-feedback-text');
+      if (surplus < 0) {
+        fbEl.textContent = appState.lang === 'vi'
+          ? `Chi tiêu và khoản tiết kiệm đã ghi nhận vượt thu nhập ${formatVND(Math.abs(surplus))}. Tạm hoãn khoản gửi mới và ưu tiên cân đối dòng tiền.`
+          : `Recorded spending and savings exceed income by ${formatVND(Math.abs(surplus))}. Pause new deposits and stabilize cashflow first.`;
+      } else if (spendOfIncomePct > 80) {
+        fbEl.textContent = dict.feedbackHighSpend(spendOfIncomePct.toFixed(1), formatVND(safeAmt));
+      } else if (saveOfIncomePct >= 30) {
+        fbEl.textContent = dict.feedbackExcellent(saveOfIncomePct.toFixed(1), formatVND(savingsTotal));
+      } else if (saveOfIncomePct >= 20) {
+        fbEl.textContent = dict.feedbackOnTrack(
+          saveOfIncomePct.toFixed(1),
+          formatVND(savingsTotal),
+          formatVND(Math.max(0, surplus))
+        );
+      } else {
+        fbEl.textContent = dict.feedbackAction(
+          saveOfIncomePct.toFixed(1),
+          formatVND(savingsTotal),
+          formatVND(Math.max(0, safeAmt - savingsTotal))
+        );
+      }
+    }
+
+    function renderDonutSVG(segments, totalOutflow) {
+      const dict = t();
+      const slicesGroup = document.getElementById('donut-slices-group');
+      const legendEl = document.getElementById('donut-legend');
+
+      setDonutCenter(dict.donutCenterTotal, '100%', formatVND(totalOutflow));
+
+      const radius = 84;
+      const circumference = 2 * Math.PI * radius;
+      let cumulative = 0;
+
+      if (totalOutflow <= 0) {
+        slicesGroup.innerHTML = '';
+      } else {
+        slicesGroup.innerHTML = segments
+          .filter((s) => s.amount > 0)
+          .map((s) => {
+            const frac = s.amount / totalOutflow;
+            const pctStr = `${(frac * 100).toFixed(1)}%`;
+            const dash = frac * circumference;
+            const offset = -cumulative * circumference;
+            cumulative += frac;
+
+            return `
+              <circle
+                cx="120"
+                cy="120"
+                r="${radius}"
+                fill="none"
+                stroke="${s.color}"
+                stroke-width="34"
+                stroke-dasharray="${dash} ${circumference}"
+                stroke-dashoffset="${offset}"
+                class="donut-slice"
+                onmouseenter="setDonutCenter('${escapeHTML(s.label)}', '${pctStr}', '${formatVND(s.amount)}')"
+                onclick="setDonutCenter('${escapeHTML(s.label)}', '${pctStr}', '${formatVND(s.amount)}')"
+                onmouseleave="setDonutCenter('${escapeHTML(dict.donutCenterTotal)}', '100%', '${formatVND(totalOutflow)}')"
+              />
+            `;
+          })
+          .join('');
+      }
+
+      legendEl.innerHTML = segments
+        .map((s) => {
+          const pct = totalOutflow > 0 ? ((s.amount / totalOutflow) * 100).toFixed(1) : '0.0';
+          return `
+            <div
+              class="border border-e8-green/45 hover:border-e8-green px-3 py-1.5 bg-e8-bg hover:bg-e8-greenSoft/70 transition-colors cursor-pointer flex items-center justify-between gap-2"
+              onmouseenter="setDonutCenter('${escapeHTML(s.label)}', '${pct}%', '${formatVND(s.amount)}')"
+              onmouseleave="setDonutCenter('${escapeHTML(dict.donutCenterTotal)}', '100%', '${formatVND(totalOutflow)}')"
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-3 h-3 border border-e8-green shrink-0" style="background-color: ${s.color};"></span>
+                <span class="text-xs font-semibold truncate">${escapeHTML(s.label)}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-display-num text-xs text-e8-green/80">${formatVND(s.amount)}</span>
+                <span class="font-display-num text-[11px] px-1.5 py-0.5 bg-e8-green text-e8-bg min-w-[46px] text-center">${pct}%</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function setDonutCenter(title, pct, val) {
+      document.getElementById('donut-center-title').textContent = title;
+      document.getElementById('donut-center-pct').textContent = pct;
+      document.getElementById('donut-center-val').textContent = val;
+    }
+
+    function renderCategoryRanking(catTotals, totalOutflow, income) {
+      const dict = t();
+      const container = document.getElementById('category-ranking-bars');
+      const sorted = CATEGORY_KEYS.map((key) => {
+        const amt = catTotals[key] || 0;
+        const outflowPct = totalOutflow > 0 ? (amt / totalOutflow) * 100 : 0;
+        const incomePct = income > 0 ? (amt / income) * 100 : null;
+        return { key, name: dict.categories[key], amt, outflowPct, incomePct };
+      }).sort((a, b) => b.amt - a.amt);
+
+      container.innerHTML = sorted
+        .map((item, idx) => {
+          const isSavings = item.key === 'savings_deposit';
+          const isHigh = item.outflowPct >= 30;
+          const barCls = isSavings
+            ? 'bg-savings-solid-hatch'
+            : isHigh
+            ? 'bg-e8-orange'
+            : 'bg-e8-green';
+          const incTag =
+            item.incomePct !== null
+              ? `<span class="text-[10px] text-e8-green/70">(${item.incomePct.toFixed(1)}${dict.ofIncome})</span>`
+              : '';
+
+          return `
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-1 text-xs mb-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-display-num text-[10px] px-1.5 py-0.5 border border-e8-green bg-e8-bg">0${idx + 1}</span>
+                  <span class="font-bold text-e8-green">${escapeHTML(item.name)}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-display-num text-e8-green/85">${formatVND(item.amt)}</span>
+                  ${incTag}
+                  <span class="font-display-num font-bold ${isHigh ? 'text-e8-orange' : 'text-e8-green'} min-w-[44px] text-right">
+                    ${item.outflowPct.toFixed(1)}%
+                  </span>
+                </div>
+              </div>
+              <div class="w-full h-3 border border-e8-green bg-e8-bg p-0.5">
+                <div class="h-full ${barCls} progress-bar-fill" style="width: ${Math.min(100, item.outflowPct)}%;"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderAnnualSummarySection() {
+      const dict = t();
+      const [yearStr, selMonthStr] = (appState.selectedMonth || DEFAULT_MONTH).split('-');
+      const selMonthNum = parseInt(selMonthStr, 10) || 12;
+      const isFullYear = appState.annualScope === 'full';
+      const maxMonth = isFullYear ? 12 : selMonthNum;
+
+      // Toggle Button Styles & Scope Badge
+      const btnYtd = document.getElementById('ytd-mode-ytd');
+      const btnFull = document.getElementById('ytd-mode-full');
+      if (!isFullYear) {
+        btnYtd.className = 'px-3 py-1.5 text-xs font-bold bg-e8-green text-e8-bg cursor-pointer';
+        btnFull.className = 'px-3 py-1.5 text-xs font-bold bg-e8-bg text-e8-green hover:bg-e8-greenSoft cursor-pointer border-l-[1.5px] border-e8-green';
+        document.getElementById('ytd-badge').textContent = `YTD · T1–T${selMonthNum}/${yearStr}`;
+      } else {
+        btnFull.className = 'px-3 py-1.5 text-xs font-bold bg-e8-green text-e8-bg cursor-pointer border-l-[1.5px] border-e8-green';
+        btnYtd.className = 'px-3 py-1.5 text-xs font-bold bg-e8-bg text-e8-green hover:bg-e8-greenSoft cursor-pointer';
+        document.getElementById('ytd-badge').textContent = `FULL YEAR · ${yearStr}`;
+      }
+
+      // Compute Metrics Across All 12 Months of Selected Year
+      const monthlyData = [];
+      let ytdSpending = 0;
+      let ytdCash = 0;
+      let ytdCashless = 0;
+      let ytdSavings = 0;
+      let ytdIncome = 0;
+      let incomeMonthsCount = 0;
+      let activeMonthsCount = 0;
+      const periodCatTotals = {};
+      CATEGORY_KEYS.forEach((k) => (periodCatTotals[k] = 0));
+
+      for (let m = 1; m <= 12; m++) {
+        const ymKey = `${yearStr}-${String(m).padStart(2, '0')}`;
+        const txs = appState.expenses.filter((tx) => tx.date && tx.date.startsWith(ymKey));
+        const mMetrics = computeMetrics(txs);
+        const mIncome = Number(appState.incomes[ymKey]) || 0;
+        const inScope = m <= maxMonth;
+
+        monthlyData.push({
+          monthNum: m,
+          ymKey,
+          inScope,
+          income: mIncome,
+          spending: mMetrics.totalSpending,
+          cash: mMetrics.cashTotal,
+          cashless: mMetrics.cashlessTotal,
+          savings: mMetrics.savingsTotal,
+          outflow: mMetrics.totalOutflow
+        });
+
+        if (inScope) {
+          ytdSpending += mMetrics.totalSpending;
+          ytdCash += mMetrics.cashTotal;
+          ytdCashless += mMetrics.cashlessTotal;
+          ytdSavings += mMetrics.savingsTotal;
+          ytdIncome += mIncome;
+          if (mIncome > 0) incomeMonthsCount++;
+          if (mMetrics.totalOutflow > 0 || mIncome > 0) activeMonthsCount++;
+          CATEGORY_KEYS.forEach((k) => {
+            periodCatTotals[k] += mMetrics.catTotals[k] || 0;
+          });
+        }
+      }
+
+      const ytdOutflow = ytdSpending + ytdSavings;
+      const denomMonths = Math.max(1, activeMonthsCount || maxMonth);
+      const avgMonthlySpend = ytdSpending / denomMonths;
+      const ytdSavingsRate = ytdIncome > 0 ? (ytdSavings / ytdIncome) * 100 : null;
+      const ytdCashlessPct = ytdSpending > 0 ? (ytdCashless / ytdSpending) * 100 : 0;
+      const ytdCashPct = ytdSpending > 0 ? (ytdCash / ytdSpending) * 100 : 0;
+
+      // Render 4 Annual KPIs
+      document.getElementById('ytd-kpi1-val').textContent = formatVND(ytdSpending);
+      document.getElementById('ytd-kpi1-sub').textContent = dict.ytdKpi1Sub(formatVND(avgMonthlySpend));
+
+      document.getElementById('ytd-kpi2-val').textContent = formatVND(ytdSavings);
+      document.getElementById('ytd-kpi2-sub').textContent = dict.ytdKpi2Sub(ytdSavingsRate === null ? 'N/A' : ytdSavingsRate.toFixed(1));
+
+      document.getElementById('ytd-kpi3-val').textContent = formatVND(ytdIncome);
+      document.getElementById('ytd-kpi3-sub').textContent = dict.ytdKpi3Sub(incomeMonthsCount);
+
+      document.getElementById('ytd-kpi4-val').textContent = `${ytdCashlessPct.toFixed(1)}%`;
+      document.getElementById('ytd-kpi4-sub').textContent = dict.ytdKpi4Sub(ytdCashPct.toFixed(1));
+
+      // Render 12-Month Stacked Bar Chart
+      const maxBarOutflow = Math.max(1, ...monthlyData.map((d) => d.outflow));
+      const barsEl = document.getElementById('ytd-monthly-bars');
+      const labelsEl = document.getElementById('ytd-monthly-labels');
+      const shortEn = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+
+      barsEl.innerHTML = monthlyData
+        .map((d) => {
+          const isCurrent = d.ymKey === appState.selectedMonth;
+          const opacityCls = d.inScope ? 'opacity-100' : 'opacity-35';
+          const ringCls = isCurrent ? 'ring-2 ring-e8-orange ring-offset-1 ring-offset-e8-bg' : '';
+          const hCash = (d.cash / maxBarOutflow) * 100;
+          const hCashless = (d.cashless / maxBarOutflow) * 100;
+          const hSavings = (d.savings / maxBarOutflow) * 100;
+          const tip = `${formatMonthLabel(d.ymKey)}: ${formatVND(d.outflow)} (Cash: ${formatVND(d.cash)}, Cashless: ${formatVND(d.cashless)}, Savings: ${formatVND(d.savings)})`;
+
+          if (d.outflow <= 0) {
+            return `
+              <button
+                type="button"
+                onclick="selectPickerMonth('${d.ymKey}')"
+                title="${escapeHTML(tip)}"
+                class="h-full flex flex-col justify-end items-center group cursor-pointer ${opacityCls}"
+              >
+                <div class="w-full h-1.5 border border-e8-green/40 bg-e8-greenSoft/50 group-hover:border-e8-orange"></div>
+              </button>
+            `;
+          }
+
+          return `
+            <button
+              type="button"
+              onclick="selectPickerMonth('${d.ymKey}')"
+              title="${escapeHTML(tip)}"
+              class="h-full flex flex-col justify-end items-center group cursor-pointer ${opacityCls}"
+            >
+              <div class="w-full flex flex-col-reverse border-[1.5px] border-e8-green ${ringCls}" style="height: ${Math.max(8, hCash + hCashless + hSavings)}%;">
+                ${d.cash > 0 ? `<div class="w-full bg-e8-green" style="height: ${(d.cash / d.outflow) * 100}%;"></div>` : ''}
+                ${d.cashless > 0 ? `<div class="w-full bg-e8-orange" style="height: ${(d.cashless / d.outflow) * 100}%;"></div>` : ''}
+                ${d.savings > 0 ? `<div class="w-full bg-savings-solid-hatch" style="height: ${(d.savings / d.outflow) * 100}%;"></div>` : ''}
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      labelsEl.innerHTML = monthlyData
+        .map((d) => {
+          const isCurrent = d.ymKey === appState.selectedMonth;
+          const lbl = appState.lang === 'vi' ? `T${d.monthNum}` : shortEn[d.monthNum - 1];
+          const cls = isCurrent
+            ? 'font-display-num text-[11px] bg-e8-orange text-e8-bg py-0.5'
+            : d.inScope
+            ? 'font-display-num text-[11px] text-e8-green py-0.5'
+            : 'font-display-num text-[11px] text-e8-green/40 py-0.5';
+          return `<button type="button" onclick="selectPickerMonth('${d.ymKey}')" class="${cls} cursor-pointer">${lbl}</button>`;
+        })
+        .join('');
+
+      // Render Top Categories in Period
+      document.getElementById('ytd-active-months-badge').textContent = dict.ytdMonthsUnit(maxMonth);
+      const sortedCats = CATEGORY_KEYS.map((k) => ({
+        key: k,
+        name: dict.categories[k],
+        amt: periodCatTotals[k] || 0,
+        pct: ytdOutflow > 0 ? ((periodCatTotals[k] || 0) / ytdOutflow) * 100 : 0
+      }))
+        .filter((c) => c.amt > 0)
+        .sort((a, b) => b.amt - a.amt);
+
+      const catListEl = document.getElementById('ytd-category-list');
+      if (sortedCats.length === 0) {
+        catListEl.innerHTML = `<div class="text-xs text-e8-green/70 py-4 text-center">${escapeHTML(dict.emptyTitle)}</div>`;
+      } else {
+        catListEl.innerHTML = sortedCats
+          .map((c) => {
+            const barColor = c.key === 'savings_deposit' ? 'bg-savings-solid-hatch' : 'bg-e8-orange';
+            return `
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="font-semibold text-e8-green truncate pr-2">${escapeHTML(c.name)}</span>
+                  <span class="font-display-num text-e8-green shrink-0">${formatVND(c.amt)} (${c.pct.toFixed(1)}%)</span>
+                </div>
+                <div class="w-full h-2 border border-e8-green bg-e8-bg">
+                  <div class="h-full ${barColor}" style="width: ${Math.min(100, c.pct)}%;"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // Render Month-by-Month Summary Table
+      const scopedMonths = monthlyData.filter((d) => d.inScope && (d.outflow > 0 || d.income > 0 || d.ymKey === appState.selectedMonth));
+      const tbodyEl = document.getElementById('ytd-table-body');
+
+      const bodyRows = scopedMonths
+        .map((d) => {
+          const isCurrent = d.ymKey === appState.selectedMonth;
+          const rate = d.income > 0 ? (d.savings / d.income) * 100 : null;
+          const mLabel = appState.lang === 'vi' ? `Tháng ${d.monthNum}/${yearStr}` : `${shortEn[d.monthNum - 1]} ${yearStr}`;
+          return `
+            <tr onclick="selectPickerMonth('${d.ymKey}')" class="cursor-pointer hover:bg-e8-greenSoft/70 ${isCurrent ? 'bg-e8-orangeSoft/60 font-bold' : ''}">
+              <td class="py-2 px-3 font-display-num text-e8-green">${mLabel}</td>
+              <td class="py-2 px-3 font-display-num text-right text-e8-green">${d.income > 0 ? formatVND(d.income) : '—'}</td>
+              <td class="py-2 px-3 font-display-num text-right text-e8-orange">${formatVND(d.spending)}</td>
+              <td class="py-2 px-3 font-display-num text-right text-e8-green">${formatVND(d.savings)}</td>
+              <td class="py-2 px-3 font-display-num text-right text-e8-green">${rate === null ? 'N/A' : `${rate.toFixed(1)}%`}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      const totalRow = `
+        <tr class="bg-e8-greenSoft font-bold border-t-[1.5px] border-e8-green">
+          <td class="py-2.5 px-3 font-display-num text-e8-green">${dict.ytdTotalRow}</td>
+          <td class="py-2.5 px-3 font-display-num text-right text-e8-green">${ytdIncome > 0 ? formatVND(ytdIncome) : '—'}</td>
+          <td class="py-2.5 px-3 font-display-num text-right text-e8-orange">${formatVND(ytdSpending)}</td>
+          <td class="py-2.5 px-3 font-display-num text-right text-e8-green">${formatVND(ytdSavings)}</td>
+          <td class="py-2.5 px-3 font-display-num text-right text-e8-orange">${ytdSavingsRate === null ? 'N/A' : `${ytdSavingsRate.toFixed(1)}%`}</td>
+        </tr>
+      `;
+
+      tbodyEl.innerHTML = bodyRows + totalRow;
+    }
+
+    // Form CRUD Actions
+    function handleTxFormSubmit(e) {
+      e.preventDefault();
+      const dict = t();
+      const editId = document.getElementById('tx-edit-id').value.trim();
+      const titleInput = document.getElementById('tx-title').value.trim();
+      const amount = parseDots(document.getElementById('tx-amount').value);
+      const date = document.getElementById('tx-date').value;
+      const category = document.getElementById('tx-category').value;
+      const method = document.getElementById('tx-method').value || 'qr';
+
+      if (!titleInput) {
+        showToast(dict.toastErrTitle);
+        document.getElementById('tx-title').focus();
+        return;
+      }
+      if (amount <= 0) {
+        showToast(dict.toastErrAmount);
+        document.getElementById('tx-amount').focus();
+        return;
+      }
+      if (!isValidISODate(date)) {
+        showToast(dict.toastErrDate);
+        document.getElementById('tx-date').focus();
+        return;
+      }
+
+      let successMsg = '';
+      if (editId) {
+        const idx = appState.expenses.findIndex((x) => x.id === editId);
+        if (idx !== -1) {
+          const existing = appState.expenses[idx];
+          appState.expenses[idx] = {
+            ...existing,
+            title: titleInput,
+            titleVi: appState.lang === 'vi' ? titleInput : existing.titleVi || titleInput,
+            titleEn: appState.lang === 'en' ? titleInput : existing.titleEn || titleInput,
+            amount,
+            date,
+            category,
+            method
+          };
+          successMsg = dict.toastUpdated;
+          const editYm = date.slice(0, 7);
+          if (editYm !== appState.selectedMonth) {
+            appState.selectedMonth = editYm;
+            document.getElementById('month-picker').value = editYm;
+          }
+        }
+        cancelEdit();
+      } else {
+        const newTx = {
+          id: 'ks-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          title: titleInput,
+          titleVi: titleInput,
+          titleEn: titleInput,
+          amount,
+          date,
+          category,
+          method
+        };
+        appState.expenses.unshift(newTx);
+
+        // Switch month view if user entered a date in another month
+        const ym = date.slice(0, 7);
+        if (ym && ym.length === 7) {
+          appState.selectedMonth = ym;
+          document.getElementById('month-picker').value = ym;
+        }
+
+        document.getElementById('tx-title').value = '';
+        document.getElementById('tx-amount').value = '';
+        successMsg = dict.toastSaved;
+      }
+
+      const saved = saveState();
+      renderApp();
+      if (saved && successMsg) showToast(successMsg);
+    }
+
+    function startEditTx(id) {
+      const tx = appState.expenses.find((x) => x.id === id);
+      if (!tx) return;
+
+      document.getElementById('tx-edit-id').value = tx.id;
+      document.getElementById('tx-title').value = getTxDisplayTitle(tx);
+      document.getElementById('tx-amount').value = formatDots(tx.amount);
+      document.getElementById('tx-date').value = tx.date;
+      document.getElementById('tx-category').value = tx.category;
+      selectMethodTag(tx.method, true);
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
+
+      renderApp();
+      document.getElementById('tx-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEdit() {
+      document.getElementById('tx-edit-id').value = '';
+      document.getElementById('tx-title').value = '';
+      document.getElementById('tx-amount').value = '';
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+      syncFormDefaultDate();
+      renderApp();
+    }
+
+    function deleteTx(id) {
+      const tx = appState.expenses.find((x) => x.id === id);
+      if (!tx) return;
+      const dict = t();
+
+      openConfirm(dict.confirmDeleteTx(getTxDisplayTitle(tx), formatVND(tx.amount)), () => {
+        appState.expenses = appState.expenses.filter((x) => x.id !== id);
+        if (document.getElementById('tx-edit-id').value === id) {
+          cancelEdit();
+        }
+        saveState();
+        renderApp();
+        showToast(dict.toastDeleted);
+      });
+    }
+
+    function confirmClearMonth() {
+      const dict = t();
+      const ym = appState.selectedMonth;
+      const list = getMonthTransactions();
+      if (list.length === 0) {
+        showToast(dict.toastNoData);
+        return;
+      }
+      openConfirm(dict.confirmClearMonth(list.length, ym), () => {
+        appState.expenses = appState.expenses.filter((tx) => !tx.date.startsWith(ym));
+        cancelEdit();
+        saveState();
+        renderApp();
+        showToast(dict.toastCleared(ym));
+      });
+    }
+
+    // Budget Modal Actions
+    function openBudgetModal() {
+      const ym = appState.selectedMonth;
+      const cur = Number(appState.budgets[ym]) || DEFAULT_BUDGET;
+      document.getElementById('modal-budget-month').textContent = ym;
+      document.getElementById('budget-input').value = formatDots(cur);
+      const modal = document.getElementById('modal-budget');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('budget-input').focus();
+    }
+
+    function closeBudgetModal() {
+      const modal = document.getElementById('modal-budget');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setBudgetPreset(val) {
+      document.getElementById('budget-input').value = formatDots(val);
+    }
+
+    // Quick Export CSV (Localized)
+    function exportMonthCSV() {
+      const dict = t();
+      const ym = appState.selectedMonth;
+      const list = getMonthTransactions();
+      if (list.length === 0) {
+        showToast(dict.toastNoData);
+        return;
+      }
+
+      const headers =
+        appState.lang === 'vi'
+          ? ['Ngày', 'Nội dung', 'Danh mục', 'Phân loại', 'Số tiền (VND)']
+          : ['Date', 'Description', 'Category', 'Allocation Tag', 'Amount (VND)'];
+
+      const rows = list.map((tx) => {
+        const rawTitle = getTxDisplayTitle(tx);
+        const title = (/^[=+\-@\t\r]/.test(rawTitle) ? "'" + rawTitle : rawTitle).replace(/"/g, '""');
+        const cat = (dict.categories[tx.category] || '').replace(/"/g, '""');
+        const badge = dict.methodBadges[tx.method] || tx.method;
+        return [tx.date, `"${title}"`, `"${cat}"`, `"${badge}"`, tx.amount].join(',');
+      });
+
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `KESSAI-Ledger-${ym}-${appState.lang.toUpperCase()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(dict.toastCsvExported(ym));
+    }
+
+    // Multi-Sheet Excel (.xlsx) Export in Active Language (with SpreadsheetML XML .xls fallback)
+    function exportAnalyticsExcel() {
+      const dict = t();
+      const ym = appState.selectedMonth;
+      const list = getMonthTransactions();
+      const metrics = computeMetrics(list);
+      const budgetTarget = Number(appState.budgets[ym]) || DEFAULT_BUDGET;
+      const income = Number(appState.incomes[ym]) || 0;
+      const isVi = appState.lang === 'vi';
+
+      const {
+        totalSpending,
+        cashTotal,
+        transferTotal,
+        qrTotal,
+        cardTotal,
+        cashlessTotal,
+        savingsTotal,
+        totalOutflow,
+        counts,
+        catTotals
+      } = metrics;
+
+      const surplus = income > 0 ? income - totalSpending - savingsTotal : 0;
+      const savingsRate = income > 0 ? ((savingsTotal / income) * 100).toFixed(1) + '%' : 'N/A';
+      const cashlessRatio = totalSpending > 0 ? ((cashlessTotal / totalSpending) * 100).toFixed(1) + '%' : '0.0%';
+
+      // Sheet 1: Monthly Summary / Tổng quan tháng
+      const sheet1Rows = isVi
+        ? [
+            ['BÁO CÁO PHÂN TÍCH TÀI CHÍNH THÁNG — KEßAI (eleventh8™)', ym],
+            [],
+            ['Chỉ tiêu', 'Số tiền (VND)', 'Ghi chú / Tỷ lệ'],
+            ['Thu nhập hàng tháng', income, income > 0 ? '100%' : 'Chưa thiết lập'],
+            ['Ngân sách chi tiêu mục tiêu', budgetTarget, budgetTarget > 0 ? ((totalSpending / budgetTarget) * 100).toFixed(1) + '% đã dùng' : ''],
+            ['Tổng chi tiêu thực tế', totalSpending, income > 0 ? ((totalSpending / income) * 100).toFixed(1) + '% thu nhập' : ''],
+            ['Tiền mặt (Cash)', cashTotal, `${counts.cash} giao dịch`],
+            ['Không tiền mặt (Cashless - Tổng)', cashlessTotal, cashlessRatio + ' chi tiêu'],
+            ['  • Chuyển khoản (Transfer)', transferTotal, `${counts.transfer} giao dịch`],
+            ['  • Quét mã QR (QR)', qrTotal, `${counts.qr} giao dịch`],
+            ['  • Thẻ (Card)', cardTotal, `${counts.card} giao dịch`],
+            ['Tiền gửi tiết kiệm (Savings)', savingsTotal, savingsRate + ' thu nhập'],
+            ['Tổng dòng tiền (Chi tiêu + Tiết kiệm)', totalOutflow, '100%'],
+            ['Khoản dư chưa phân bổ (Thu nhập - Chi tiêu - Tiết kiệm)', surplus, income > 0 ? '' : 'Cần nhập thu nhập']
+          ]
+        : [
+            ['MONTHLY FINANCIAL ANALYTICS REPORT — KEßAI (eleventh8™)', ym],
+            [],
+            ['Metric', 'Amount (VND)', 'Notes / Ratio'],
+            ['Monthly Income', income, income > 0 ? '100%' : 'Not set'],
+            ['Monthly Spending Budget Target', budgetTarget, budgetTarget > 0 ? ((totalSpending / budgetTarget) * 100).toFixed(1) + '% utilized' : ''],
+            ['Total Actual Spending', totalSpending, income > 0 ? ((totalSpending / income) * 100).toFixed(1) + '% of income' : ''],
+            ['Cash', cashTotal, `${counts.cash} transactions`],
+            ['Cashless (Subtotal)', cashlessTotal, cashlessRatio + ' of spending'],
+            ['  • Transfer', transferTotal, `${counts.transfer} transactions`],
+            ['  • QR Pay', qrTotal, `${counts.qr} transactions`],
+            ['  • Card', cardTotal, `${counts.card} transactions`],
+            ['Savings Deposit', savingsTotal, savingsRate + ' of income'],
+            ['Total Outflow (Spending + Savings)', totalOutflow, '100%'],
+            ['Unallocated Surplus (Income - Spending - Savings)', surplus, income > 0 ? '' : 'Set income to compute']
+          ];
+
+      // Sheet 2: Category Breakdown / Phân tích danh mục
+      const sheet2Header = isVi
+        ? ['Danh mục', 'Tổng số tiền (VND)', '% Tổng dòng tiền', '% Thu nhập', 'Số giao dịch']
+        : ['Category', 'Amount (VND)', '% of Total Outflow', '% of Income', 'Transaction Count'];
+
+      const sheet2Rows = [
+        sheet2Header,
+        ...CATEGORY_KEYS.map((k) => {
+          const amt = catTotals[k] || 0;
+          const cnt = list.filter((tx) => tx.category === k).length;
+          const outPct = totalOutflow > 0 ? ((amt / totalOutflow) * 100).toFixed(1) + '%' : '0.0%';
+          const incPct = income > 0 ? ((amt / income) * 100).toFixed(1) + '%' : 'N/A';
+          return [dict.categories[k], amt, outPct, incPct, cnt];
+        })
+      ];
+
+      // Sheet 3: Savings Recommendations / Đề xuất tiết kiệm
+      const safeAmt = Math.round(income * 0.2);
+      const growthAmt = Math.round(income * 0.3);
+      const optAmt = surplus > 0 ? Math.round((income - totalSpending) * 0.8) : 0;
+
+      const sheet3Header = isVi
+        ? ['Phương án đề xuất', 'Tỷ lệ mục tiêu', 'Số tiền đề xuất (VND)', 'Tiết kiệm thực tế (VND)', 'Chênh lệch cần thêm (VND)', 'Trạng thái']
+        : ['Recommendation Plan', 'Target Rate', 'Recommended Amount (VND)', 'Actual Savings (VND)', 'Remaining Gap (VND)', 'Status'];
+
+      const makePlanRow = (name, rateStr, targetAmt) => {
+        const gap = Math.max(0, targetAmt - savingsTotal);
+        const status =
+          income <= 0
+            ? isVi ? 'Chưa nhập thu nhập' : 'Income Not Set'
+            : savingsTotal >= targetAmt
+            ? dict.tierAchieved
+            : surplus <= 0
+            ? (isVi ? 'Không còn dư địa phân bổ' : 'No surplus available')
+            : dict.tierGap(formatVND(Math.min(gap, surplus)));
+        return [name, rateStr, targetAmt, savingsTotal, gap, status];
+      };
+
+      const sheet3Rows = [
+        sheet3Header,
+        makePlanRow(dict.tiers.conservative.name, '20.0%', safeAmt),
+        makePlanRow(dict.tiers.growth.name, '30.0%', growthAmt),
+        makePlanRow(
+          dict.tiers.optimal.name,
+          income > 0 ? ((optAmt / income) * 100).toFixed(1) + '%' : '0.0%',
+          optAmt
+        )
+      ];
+
+      // Sheet 4: Transaction Ledger / Nhật ký giao dịch
+      const sheet4Header = isVi
+        ? ['Ngày', 'Nội dung giao dịch', 'Danh mục', 'Nhóm dòng tiền', 'Kênh chi tiết', 'Số tiền (VND)']
+        : ['Date', 'Description', 'Category', 'Allocation Group', 'Payment Channel', 'Amount (VND)'];
+
+      const sheet4Rows = [
+        sheet4Header,
+        ...list.map((tx) => {
+          const m = tx.method || 'cash';
+          const groupLabel =
+            m === 'savings' ? 'Savings' : m === 'cash' ? 'Cash' : 'Cashless';
+          return [
+            tx.date,
+            getTxDisplayTitle(tx),
+            dict.categories[tx.category] || dict.categories.other,
+            groupLabel,
+            dict.methodBadges[m] || m.toUpperCase(),
+            Number(tx.amount) || 0
+          ];
+        })
+      ];
+
+      const sheets = [
+        { name: dict.excelSheets.summary, rows: sheet1Rows },
+        { name: dict.excelSheets.category, rows: sheet2Rows },
+        { name: dict.excelSheets.recommendations, rows: sheet3Rows },
+        { name: dict.excelSheets.ledger, rows: sheet4Rows }
+      ];
+
+      // Primary path: SheetJS (.xlsx)
+      if (typeof XLSX !== 'undefined' && XLSX.utils && XLSX.writeFile) {
+        const wb = XLSX.utils.book_new();
+        sheets.forEach((s) => {
+          const ws = XLSX.utils.aoa_to_sheet(s.rows);
+          ws['!cols'] = [{ wch: 34 }, { wch: 24 }, { wch: 24 }, { wch: 22 }, { wch: 22 }, { wch: 18 }];
+          XLSX.utils.book_append_sheet(wb, ws, s.name.slice(0, 31));
+        });
+        XLSX.writeFile(wb, `KESSAI-Analytics-${ym}-${appState.lang.toUpperCase()}.xlsx`);
+        showToast(dict.toastExcelExported(ym));
+        return;
+      }
+
+      // Automatic Multi-sheet SpreadsheetML XML (.xls) fallback if CDN offline
+      const xmlSheets = sheets
+        .map((s) => {
+          const rowsXml = s.rows
+            .map((r) => {
+              const cellsXml = r
+                .map((cell) => {
+                  const isNum = typeof cell === 'number' && !isNaN(cell);
+                  const type = isNum ? 'Number' : 'String';
+                  const safeVal = escapeHTML(cell);
+                  return `<Cell><Data ss:Type="${type}">${safeVal}</Data></Cell>`;
+                })
+                .join('');
+              return `<Row>${cellsXml}</Row>`;
+            })
+            .join('');
+          return `<Worksheet ss:Name="${escapeHTML(s.name.slice(0, 31))}"><Table>${rowsXml}</Table></Worksheet>`;
+        })
+        .join('');
+
+      const xmlDoc =
+        `<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?>` +
+        `<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${xmlSheets}</Workbook>`;
+
+      const blob = new Blob([xmlDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `KESSAI-Analytics-${ym}-${appState.lang.toUpperCase()}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(dict.toastExcelExported(ym));
+    }
+
+    function toggleExportDropdown() {
+      const panel = document.getElementById('export-dropdown-panel');
+      const trigger = document.getElementById('export-dropdown-trigger');
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        panel.classList.remove('hidden');
+        trigger.setAttribute('aria-expanded', 'true');
+      } else {
+        closeExportDropdown();
+      }
+    }
+
+    function closeExportDropdown() {
+      const panel = document.getElementById('export-dropdown-panel');
+      const trigger = document.getElementById('export-dropdown-trigger');
+      if (panel) panel.classList.add('hidden');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    // Bind Event Listeners
+    function bindAppEvents() {
+      // Close localized month dropdown & export dropdown when clicking outside
+      document.addEventListener('click', (e) => {
+        const wrapper = document.getElementById('month-picker-wrapper');
+        if (wrapper && !wrapper.contains(e.target)) {
+          closeMonthDropdown();
+        }
+        const exportWrapper = document.getElementById('export-dropdown-wrapper');
+        if (exportWrapper && !exportWrapper.contains(e.target)) {
+          closeExportDropdown();
+        }
+      });
+
+      // Live thousand-separator formatting
+      ['tx-amount', 'budget-input', 'income-input'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          e.target.value = formatDots(e.target.value);
+        });
+      });
+
+      // Auto-sync category -> Savings tag
+      document.getElementById('tx-category').addEventListener('change', (e) => {
+        if (e.target.value === 'savings_deposit') {
+          selectMethodTag('savings', true);
+        } else if (document.getElementById('tx-method').value === 'savings') {
+          selectMethodTag('qr', true);
+        }
+      });
+
+      // Transaction Form Submit
+      document.getElementById('tx-form').addEventListener('submit', handleTxFormSubmit);
+
+      document.getElementById('backup-restore-input').addEventListener('change', (e) => {
+        restoreFullBackup(e.target.files && e.target.files[0]);
+        e.target.value = '';
+      });
+
+      // Search & Category Filter
+      document.getElementById('ledger-search').addEventListener('input', (e) => {
+        appState.searchQuery = e.target.value;
+        renderApp();
+      });
+
+      document.getElementById('ledger-category-filter').addEventListener('change', (e) => {
+        appState.filterCategory = e.target.value;
+        renderApp();
+      });
+
+      // Monthly Income Form Submit
+      document.getElementById('income-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = parseDots(document.getElementById('income-input').value);
+        if (val <= 0) {
+          showToast(t().toastErrAmount);
+          document.getElementById('income-input').focus();
+          return;
+        }
+        appState.incomes[appState.selectedMonth] = val;
+        saveState();
+        renderApp();
+        showToast(t().toastIncomeSaved(formatVND(val)));
+      });
+
+      // Budget Modal Submit
+      document.getElementById('budget-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = parseDots(document.getElementById('budget-input').value);
+        if (val <= 0) {
+          showToast(t().toastErrAmount);
+          return;
+        }
+        appState.budgets[appState.selectedMonth] = val;
+        saveState();
+        closeBudgetModal();
+        renderApp();
+        showToast(t().toastBudgetSaved(formatVND(val)));
+      });
+
+      // Confirm Modal OK
+      document.getElementById('modal-confirm-ok').addEventListener('click', () => {
+        if (typeof appState.confirmCallback === 'function') {
+          appState.confirmCallback();
+        }
+        closeConfirmModal();
+      });
+    }
+
+    // Initialize Application
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('KEßAI offline worker registration failed:', err)));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      document.documentElement.lang = appState.lang;
+      document.getElementById('month-picker').value = appState.selectedMonth;
+      syncFormDefaultDate();
+      selectMethodTag('qr', true);
+      bindAppEvents();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
