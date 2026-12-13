@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kessai-shell-v2';
+const CACHE_NAME = 'kessai-shell-v3';
 const SHELL_FILES = [
   './index.html', './manifest.webmanifest',
   './favicon.ico', './favicon-32.png', './favicon-48.png', './apple-touch-icon.png',

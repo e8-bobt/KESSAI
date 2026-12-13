@@ -242,7 +242,7 @@
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         
         <!-- Live Language Switcher [ VI | EN ] -->
-        <div class="inline-flex border-[1.5px] border-e8-green bg-e8-bg" role="group" aria-label="Language Switcher">
+        <div class="inline-flex border-[1.5px] border-e8-green bg-e8-bg" role="group" aria-label="Language switcher" data-i18n-attr="aria-label:ariaLang">
           <button
             type="button"
             id="lang-btn-vi"
@@ -268,7 +268,7 @@
               type="button"
               onclick="shiftSelectedMonth(-1)"
               class="px-2.5 py-1.5 hover:bg-e8-greenSoft text-e8-green transition-colors cursor-pointer flex items-center justify-center"
-              aria-label="Previous Month"
+              aria-label="Previous month" data-i18n-attr="aria-label:ariaPrevMonth"
             >
               <span class="font-display-num text-[10px]">◀</span>
             </button>
@@ -295,7 +295,7 @@
               type="button"
               onclick="shiftSelectedMonth(1)"
               class="px-2.5 py-1.5 hover:bg-e8-greenSoft text-e8-green transition-colors cursor-pointer flex items-center justify-center"
-              aria-label="Next Month"
+              aria-label="Next month" data-i18n-attr="aria-label:ariaNextMonth"
             >
               <span class="font-display-num text-[10px]">▶</span>
             </button>
@@ -311,7 +311,7 @@
                 type="button"
                 onclick="shiftPickerYear(-1)"
                 class="e8-btn e8-btn-outline font-display-num px-2 py-0.5 text-xs"
-                title="Previous Year"
+                title="Previous year" data-i18n-attr="title:titlePrevYear"
               >
                 ◀
               </button>
@@ -320,7 +320,7 @@
                 type="button"
                 onclick="shiftPickerYear(1)"
                 class="e8-btn e8-btn-outline font-display-num px-2 py-0.5 text-xs"
-                title="Next Year"
+                title="Next year" data-i18n-attr="title:titleNextYear"
               >
                 ▶
               </button>
@@ -442,7 +442,7 @@
           <!-- Mini Breakdown: Transfer / QR / Card -->
           <div class="mt-3 pt-2.5 border-t border-e8-green/25 grid grid-cols-3 gap-1 text-[10px]">
             <div class="bg-e8-orangeSoft/60 border border-e8-green/40 px-1.5 py-1">
-              <div class="font-display-num text-e8-green/75">TRANSFER</div>
+              <div class="font-display-num text-e8-green/75" data-i18n="lblTransfer">TRANSFER</div>
               <div id="kpi3-transfer" class="font-display-num text-e8-green truncate">0 ₫</div>
             </div>
             <div class="bg-e8-orangeSoft/60 border border-e8-green/40 px-1.5 py-1">
@@ -450,7 +450,7 @@
               <div id="kpi3-qr" class="font-display-num text-e8-green truncate">0 ₫</div>
             </div>
             <div class="bg-e8-orangeSoft/60 border border-e8-green/40 px-1.5 py-1">
-              <div class="font-display-num text-e8-green/75">CARD</div>
+              <div class="font-display-num text-e8-green/75" data-i18n="lblCard">CARD</div>
               <div id="kpi3-card" class="font-display-num text-e8-green truncate">0 ₫</div>
             </div>
           </div>
@@ -599,7 +599,7 @@
                   class="tag-selector-btn w-full py-2 px-3 border-[1.5px] border-e8-green text-left text-xs flex items-center justify-between cursor-pointer"
                 >
                   <span id="tag-btn-cash" class="font-bold">Cash · Tiền mặt</span>
-                  <span class="font-display-num text-[10px] opacity-80">CASH</span>
+                  <span class="font-display-num text-[10px] opacity-80" data-i18n="lblCash">CASH</span>
                 </button>
 
                 <!-- 2-4. Cashless Sub-tags -->
@@ -610,7 +610,7 @@
                     onclick="selectMethodTag('transfer')"
                     class="tag-selector-btn py-2 px-1.5 border-[1.5px] border-e8-green text-center flex flex-col items-center justify-center cursor-pointer"
                   >
-                    <span class="font-display-num text-xs">TRANSFER</span>
+                    <span class="font-display-num text-xs" data-i18n="lblTransfer">TRANSFER</span>
                     <span id="tag-btn-transfer" class="text-[10px] mt-0.5">Chuyển khoản</span>
                   </button>
 
@@ -630,7 +630,7 @@
                     onclick="selectMethodTag('card')"
                     class="tag-selector-btn py-2 px-1.5 border-[1.5px] border-e8-green text-center flex flex-col items-center justify-center cursor-pointer"
                   >
-                    <span class="font-display-num text-xs">CARD</span>
+                    <span class="font-display-num text-xs" data-i18n="lblCard">CARD</span>
                     <span id="tag-btn-card" class="text-[10px] mt-0.5">Thẻ (Card)</span>
                   </button>
                 </div>
@@ -643,7 +643,7 @@
                   class="tag-selector-btn w-full py-2 px-3 border-[1.5px] border-e8-green text-left text-xs flex items-center justify-between cursor-pointer"
                 >
                   <span id="tag-btn-savings" class="font-bold">Savings · Gửi tiết kiệm</span>
-                  <span class="font-display-num text-[10px] opacity-80">SAVINGS</span>
+                  <span class="font-display-num text-[10px] opacity-80" data-i18n="lblSavingsCaps">SAVINGS</span>
                 </button>
               </div>
               <input type="hidden" id="tx-method" value="qr" />
@@ -717,7 +717,7 @@
 
           <!-- Empty State -->
           <div id="ledger-empty" class="hidden py-12 px-4 text-center border-b-[1.5px] border-e8-green">
-            <div class="font-display-num inline-block border-[1.5px] border-e8-green px-3 py-1 text-xs uppercase tracking-widest mb-3 text-e8-orange">
+            <div class="font-display-num inline-block border-[1.5px] border-e8-green px-3 py-1 text-xs uppercase tracking-widest mb-3 text-e8-orange" data-i18n="noRecordsBadge">
               NO RECORDS
             </div>
             <p id="empty-state-title" class="text-sm sm:text-base font-bold text-e8-green mb-1">
@@ -746,7 +746,7 @@
 
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="font-display-num text-xs px-2 py-0.5 bg-e8-green text-e8-bg uppercase tracking-wider">ANALYTICS</span>
+              <span class="font-display-num text-xs px-2 py-0.5 bg-e8-green text-e8-bg uppercase tracking-wider" data-i18n="analyticsBadge">ANALYTICS</span>
               <span id="analytics-month-tag" class="font-display-num text-xs px-2 py-0.5 bg-e8-orange text-e8-bg uppercase"> </span>
             </div>
             <h2 id="analytics-main-title" class="text-lg sm:text-xl font-bold text-e8-green mt-1.5">
@@ -809,15 +809,15 @@
               <span class="font-display-num text-[10px] px-1.5 py-0.5 bg-e8-orange text-e8-bg border border-e8-green">.CSV</span>
             </button>
             <button type="button" onclick="closeExportDropdown(); exportFullBackup();" class="w-full px-3.5 py-2.5 text-left hover:bg-e8-greenSoft transition-colors cursor-pointer flex items-center justify-between gap-2">
-              <div><div class="text-xs font-bold text-e8-green">Full data backup / Sao lưu toàn bộ</div><div class="text-[10px] text-e8-green/75">Complete restorable data · JSON</div></div>
+              <div><div class="text-xs font-bold text-e8-green" data-i18n="expBackupTitle">Full data backup</div><div class="text-[10px] text-e8-green/75" data-i18n="expBackupSub">Complete restorable data · JSON</div></div>
               <span class="font-display-num text-[10px] px-1.5 py-0.5 bg-e8-green text-e8-bg">.JSON</span>
             </button>
             <button type="button" onclick="closeExportDropdown(); restoreRecoverySnapshot();" class="w-full px-3.5 py-2.5 text-left hover:bg-e8-greenSoft transition-colors cursor-pointer flex items-center justify-between gap-2">
-              <div><div class="text-xs font-bold text-e8-green">Recover local snapshot / Bản lưu gần nhất</div><div class="text-[10px] text-e8-green/75">Restore the last browser recovery point</div></div>
-              <span class="font-display-num text-[10px] px-1.5 py-0.5 bg-e8-green text-e8-bg">LOCAL</span>
+              <div><div class="text-xs font-bold text-e8-green" data-i18n="expRecoverTitle">Recover local snapshot</div><div class="text-[10px] text-e8-green/75" data-i18n="expRecoverSub">Restore the last browser recovery point</div></div>
+              <span class="font-display-num text-[10px] px-1.5 py-0.5 bg-e8-green text-e8-bg" data-i18n="expLocalBadge">LOCAL</span>
             </button>
             <button type="button" onclick="closeExportDropdown(); document.getElementById('backup-restore-input').click();" class="w-full px-3.5 py-2.5 text-left hover:bg-e8-greenSoft transition-colors cursor-pointer flex items-center justify-between gap-2">
-              <div><div class="text-xs font-bold text-e8-green">Restore backup / Khôi phục</div><div class="text-[10px] text-e8-green/75">Restore from a KEßAI JSON file</div></div>
+              <div><div class="text-xs font-bold text-e8-green" data-i18n="expRestoreTitle">Restore backup</div><div class="text-[10px] text-e8-green/75" data-i18n="expRestoreSub">Restore from a KEßAI JSON file</div></div>
               <span class="font-display-num text-[10px] px-1.5 py-0.5 bg-e8-orange text-e8-bg border border-e8-green">.JSON</span>
             </button>
           </div>
@@ -830,7 +830,7 @@
         <div class="border-b-[1.5px] border-e8-green pb-3.5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-display-num text-xs px-2 py-0.5 bg-e8-orange text-e8-bg uppercase">SAVINGS ADVISOR</span>
+              <span class="font-display-num text-xs px-2 py-0.5 bg-e8-orange text-e8-bg uppercase" data-i18n="advisorBadge">SAVINGS ADVISOR</span>
               <h3 id="advisor-heading" class="text-xs sm:text-sm font-bold uppercase tracking-wider">
                 Thu nhập hàng tháng &amp; Đề xuất gửi tiết kiệm
               </h3>
@@ -1040,7 +1040,7 @@
           </div>
 
           <!-- Toggle YTD (Jan -> Selected Month) vs Full Year (Jan -> Dec) -->
-          <div class="inline-flex border-[1.5px] border-e8-green bg-e8-bg" role="group" aria-label="Annual Scope">
+          <div class="inline-flex border-[1.5px] border-e8-green bg-e8-bg" role="group" aria-label="Annual scope" data-i18n-attr="aria-label:ariaAnnualScope">
             <button
               type="button"
               id="ytd-mode-ytd"
@@ -1096,15 +1096,15 @@
             <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
               <span class="inline-flex items-center gap-1.5">
                 <span class="w-2.5 h-2.5 bg-e8-green border border-e8-green inline-block"></span>
-                <span>Cash</span>
+                <span data-i18n="legCash">Cash</span>
               </span>
               <span class="inline-flex items-center gap-1.5">
                 <span class="w-2.5 h-2.5 bg-e8-orange border border-e8-green inline-block"></span>
-                <span>Cashless</span>
+                <span data-i18n="legCashless">Cashless</span>
               </span>
               <span class="inline-flex items-center gap-1.5">
                 <span class="w-2.5 h-2.5 bg-savings-solid-hatch border border-e8-green inline-block"></span>
-                <span>Savings</span>
+                <span data-i18n="legSavings">Savings</span>
               </span>
             </div>
           </div>
@@ -1268,6 +1268,20 @@
         budgetBtn: 'Ngân sách',
         tabLedger: 'Sổ chi tiêu & Tiết kiệm',
         tabAnalytics: 'Phân tích đồ họa',
+        lblCash: 'TIỀN MẶT', lblTransfer: 'CHUYỂN KHOẢN', lblCard: 'THẺ', lblSavingsCaps: 'TIẾT KIỆM',
+        legCash: 'Tiền mặt', legCashless: 'Không tiền mặt', legSavings: 'Tiết kiệm',
+        noRecordsBadge: 'CHƯA CÓ DỮ LIỆU', analyticsBadge: 'PHÂN TÍCH', advisorBadge: 'CỐ VẤN TIẾT KIỆM',
+        catBadge: (n) => `${n} DANH MỤC`,
+        expBackupTitle: 'Sao lưu toàn bộ', expBackupSub: 'Dữ liệu đầy đủ, có thể khôi phục · JSON',
+        expRecoverTitle: 'Bản lưu gần nhất', expRecoverSub: 'Khôi phục điểm lưu gần nhất của trình duyệt', expLocalBadge: 'CỤC BỘ',
+        expRestoreTitle: 'Khôi phục từ file', expRestoreSub: 'Khôi phục từ file JSON KEßAI',
+        zeroOfIncome: '0% thu nhập',
+        segCash: 'TIỀN MẶT', segCashless: 'KHÔNG T.MẶT', segSavings: 'TIẾT KIỆM',
+        ariaLang: 'Chuyển ngôn ngữ', ariaPrevMonth: 'Tháng trước', ariaNextMonth: 'Tháng sau',
+        titlePrevYear: 'Năm trước', titleNextYear: 'Năm sau', ariaAnnualScope: 'Phạm vi theo năm',
+        ytdBadgeYtd: (m, y) => `TỪ ĐẦU NĂM · T1–T${m}/${y}`,
+        ytdBadgeFull: (y) => `CẢ NĂM · ${y}`,
+        tipBreakdown: (c, l, s) => `(Tiền mặt: ${c}, Không tiền mặt: ${l}, Tiết kiệm: ${s})`,
         exportOptXlsxTitle: 'Xuất báo cáo Excel',
         exportOptXlsxSub: 'Đầy đủ 4 bảng phân tích',
         exportOptCsvTitle: 'Xuất nhật ký giao dịch',
@@ -1276,13 +1290,13 @@
         kpi1BudgetLabel: 'Ngân sách mục tiêu:',
         kpi1Remaining: 'Còn lại:',
         kpi1OverBudget: 'Vượt ngân sách:',
-        kpi2Title: 'Tiền mặt (Cash)',
+        kpi2Title: 'Tiền mặt',
         kpi2Sub: 'Tỷ trọng tổng dòng tiền',
-        kpi3Title: 'Không tiền mặt (Cashless)',
+        kpi3Title: 'Không tiền mặt',
         kpi4Title: 'Tiền gửi tiết kiệm',
         kpi4Sub: 'Tích lũy tài sản tháng',
         txUnit: 'GD',
-        outflowHeading: 'Cơ cấu tổng dòng tiền (Cash · Cashless · Savings)',
+        outflowHeading: 'Cơ cấu tổng dòng tiền (Tiền mặt · Không tiền mặt · Tiết kiệm)',
         formAddTitle: '01 / Ghi nhận giao dịch mới',
         formEditTitle: '01 / Chỉnh sửa giao dịch',
         cancelEdit: 'Hủy sửa',
@@ -1292,11 +1306,11 @@
         labelDate: 'Ngày',
         labelCategory: 'Danh mục',
         labelMethod: 'Phân loại thanh toán & dòng tiền',
-        tagCash: 'Cash · Tiền mặt',
+        tagCash: 'Tiền mặt',
         tagTransfer: 'Chuyển khoản',
         tagQr: 'Quét QR',
-        tagCard: 'Thẻ (Card)',
-        tagSavings: 'Savings · Gửi tiết kiệm',
+        tagCard: 'Thẻ',
+        tagSavings: 'Gửi tiết kiệm',
         btnSaveTx: '+ Lưu giao dịch',
         btnUpdateTx: 'Cập nhật giao dịch',
         ledgerTitle: '02 / Nhật ký giao dịch trong tháng',
@@ -1310,12 +1324,12 @@
         deleteBtn: 'Xóa',
         filterLabels: {
           all: 'Tất cả',
-          cash: 'Cash',
-          cashless: 'Cashless',
-          transfer: 'Transfer',
+          cash: 'Tiền mặt',
+          cashless: 'Không tiền mặt',
+          transfer: 'Chuyển khoản',
           qr: 'QR',
-          card: 'Card',
-          savings: 'Savings'
+          card: 'Thẻ',
+          savings: 'Tiết kiệm'
         },
         filterSummary: (shown, total, filterName) =>
           `Hiển thị ${shown}/${total} giao dịch · Bộ lọc: ${filterName}`,
@@ -1330,15 +1344,15 @@
           other: 'Khác'
         },
         methodBadges: {
-          cash: 'CASH · Tiền mặt',
-          transfer: 'CASHLESS · TRANSFER',
-          qr: 'CASHLESS · QR',
-          card: 'CASHLESS · CARD',
-          savings: 'SAVINGS · Gửi tiết kiệm'
+          cash: 'TIỀN MẶT',
+          transfer: 'KHÔNG TIỀN MẶT · CHUYỂN KHOẢN',
+          qr: 'KHÔNG TIỀN MẶT · QR',
+          card: 'KHÔNG TIỀN MẶT · THẺ',
+          savings: 'TIẾT KIỆM'
         },
         // Analytics & Savings Advisor
         analyticsTitle: 'Phân tích cơ cấu chi tiêu & Cố vấn tiết kiệm (%)',
-        analyticsSub: 'Trực quan hóa tỷ trọng Cash, Cashless (Transfer, QR, Card), Savings và đề xuất phân bổ theo thu nhập.',
+        analyticsSub: 'Trực quan hóa tỷ trọng tiền mặt, không tiền mặt (chuyển khoản, QR, thẻ), tiết kiệm và đề xuất phân bổ theo thu nhập.',
         exportExcelBtn: 'XUẤT PHÂN TÍCH',
         advisorHeading: 'Thu nhập hàng tháng & Đề xuất gửi tiết kiệm',
         advisorSub: 'Nhập mức thu nhập thực nhận trong tháng để tính toán khoản dư khả dụng và 3 phương án tiết kiệm thông minh.',
@@ -1360,17 +1374,17 @@
         applyToLedger: 'Áp dụng vào sổ',
         tiers: {
           conservative: {
-            code: 'PLAN 01',
+            code: 'PHƯƠNG ÁN 01',
             name: 'Mức An toàn 20%',
             desc: 'Chuẩn quy tắc tài chính 50/30/20. Cân bằng hài hòa giữa chi tiêu thiết yếu và tích lũy dài hạn.'
           },
           growth: {
-            code: 'PLAN 02',
+            code: 'PHƯƠNG ÁN 02',
             name: 'Mức Tăng trưởng 30%',
             desc: 'Tối ưu tốc độ gia tăng tài sản và quỹ đầu tư khi kiểm soát tốt chi phí sinh hoạt.'
           },
           optimal: {
-            code: 'PLAN 03',
+            code: 'PHƯƠNG ÁN 03',
             name: 'Mức Tối ưu 80% dư',
             descPos: 'Trích 80% khoản dư thực tế sau chi tiêu để tối đa hóa tích lũy mà vẫn giữ 20% dự phòng linh hoạt.',
             descNeg: 'Khoản dư đang âm; đề xuất trích tối thiểu 10% thu nhập ngay đầu kỳ và rà soát lại chi tiêu.'
@@ -1387,28 +1401,28 @@
         feedbackAction: (savePct, saveAmt, gapAmt) =>
           `Gợi ý: Bạn đã tiết kiệm ${savePct}% thu nhập (${saveAmt}). Trích thêm ${gapAmt} sẽ giúp bạn hoàn thành mục tiêu an toàn 20% tháng này.`,
         fhLabel1: 'Tỷ lệ tiết kiệm',
-        fhSub1: 'Savings / Thu nhập',
-        fhLabel2: 'Tỷ lệ Cashless',
-        fhSub2: 'Cashless / Tổng chi tiêu',
+        fhSub1: 'Tiết kiệm / Thu nhập',
+        fhLabel2: 'Tỷ lệ không tiền mặt',
+        fhSub2: 'Không tiền mặt / Tổng chi tiêu',
         fhLabel3: 'Sử dụng ngân sách',
         fhSub3: 'Chi tiêu / Ngân sách tháng',
         fhLabel4: 'Chi tiêu TB / ngày',
         fhSub4: (days) => `Bình quân ${days} ngày trong tháng`,
-        donutTitle: 'Tỷ trọng % Cash · Cashless · Savings',
+        donutTitle: 'Tỷ trọng % Tiền mặt · Không tiền mặt · Tiết kiệm',
         donutHint: 'Di chuột hoặc chạm vào biểu đồ',
         donutCenterTotal: 'TỔNG DÒNG TIỀN',
         donutLegends: {
-          cash: 'Cash (Tiền mặt)',
-          transfer: 'Cashless · Transfer',
-          qr: 'Cashless · QR',
-          card: 'Cashless · Card',
+          cash: 'Tiền mặt',
+          transfer: 'Không tiền mặt · Chuyển khoản',
+          qr: 'Không tiền mặt · QR',
+          card: 'Không tiền mặt · Thẻ',
           savings: 'Tiền gửi tiết kiệm'
         },
         catRankingTitle: 'Xếp hạng % theo danh mục',
         ofOutflow: '% dòng tiền',
         // Year-to-Date / Full-Year Summary
         ytdHeading: 'Tổng kết từ đầu năm tới hiện tại / Cả năm',
-        ytdSub: 'Lũy kế thu nhập, chi tiêu (Cash · Cashless) và tiền gửi tiết kiệm xuyên suốt các tháng trong năm.',
+        ytdSub: 'Lũy kế thu nhập, chi tiêu (Tiền mặt · Không tiền mặt) và tiền gửi tiết kiệm xuyên suốt các tháng trong năm.',
         ytdModeYtd: 'Đầu năm → Nay',
         ytdModeFull: 'Cả năm (12T)',
         ytdKpi1Label: 'Lũy kế chi tiêu',
@@ -1417,9 +1431,9 @@
         ytdKpi2Sub: (rate) => `Tỷ lệ tích lũy: ${rate}%`,
         ytdKpi3Label: 'Lũy kế thu nhập',
         ytdKpi3Sub: (cnt) => `${cnt} tháng có thu nhập`,
-        ytdKpi4Label: 'Cơ cấu Cashless năm',
-        ytdKpi4Sub: (cashPct) => `Cash: ${cashPct}% chi tiêu`,
-        ytdChartTitle: 'Biểu đồ dòng tiền 12 tháng (Cash · Cashless · Savings)',
+        ytdKpi4Label: 'Cơ cấu không tiền mặt năm',
+        ytdKpi4Sub: (cashPct) => `Tiền mặt: ${cashPct}% chi tiêu`,
+        ytdChartTitle: 'Biểu đồ dòng tiền 12 tháng (Tiền mặt · Không tiền mặt · Tiết kiệm)',
         ytdTopCatTitle: 'Tỷ trọng danh mục trong kỳ',
         ytdMonthsUnit: (n) => `${n} THÁNG`,
         ytdThMonth: 'Tháng',
@@ -1467,6 +1481,20 @@
         budgetBtn: 'Budget',
         tabLedger: 'Expense & Savings Ledger',
         tabAnalytics: 'Visual Analytics',
+        lblCash: 'CASH', lblTransfer: 'TRANSFER', lblCard: 'CARD', lblSavingsCaps: 'SAVINGS',
+        legCash: 'Cash', legCashless: 'Cashless', legSavings: 'Savings',
+        noRecordsBadge: 'NO RECORDS', analyticsBadge: 'ANALYTICS', advisorBadge: 'SAVINGS ADVISOR',
+        catBadge: (n) => `${n} CATEGORIES`,
+        expBackupTitle: 'Full data backup', expBackupSub: 'Complete restorable data · JSON',
+        expRecoverTitle: 'Recover local snapshot', expRecoverSub: 'Restore the last browser recovery point', expLocalBadge: 'LOCAL',
+        expRestoreTitle: 'Restore backup', expRestoreSub: 'Restore from a KEßAI JSON file',
+        zeroOfIncome: '0% of income',
+        segCash: 'CASH', segCashless: 'CASHLESS', segSavings: 'SAVINGS',
+        ariaLang: 'Language switcher', ariaPrevMonth: 'Previous month', ariaNextMonth: 'Next month',
+        titlePrevYear: 'Previous year', titleNextYear: 'Next year', ariaAnnualScope: 'Annual scope',
+        ytdBadgeYtd: (m, y) => `YTD · JAN–${['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][m - 1]} ${y}`,
+        ytdBadgeFull: (y) => `FULL YEAR · ${y}`,
+        tipBreakdown: (c, l, s) => `(Cash: ${c}, Cashless: ${l}, Savings: ${s})`,
         exportOptXlsxTitle: 'Export Excel Report',
         exportOptXlsxSub: 'Full 4-sheet analytics workbook',
         exportOptCsvTitle: 'Export Transaction Ledger',
@@ -1887,7 +1915,7 @@
 
     function openRecoveryDB() {
       return new Promise((resolve, reject) => {
-        if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
+        if (!('indexedDB' in window)) return reject(new Error(appState.lang === 'vi' ? 'Trình duyệt không hỗ trợ IndexedDB' : 'IndexedDB unavailable'));
         const request = indexedDB.open(IDB_NAME, 1);
         request.onupgradeneeded = () => {
           const db = request.result;
@@ -2031,19 +2059,21 @@
     }
 
     function validateBackup(payload) {
+      const isVi = appState.lang === 'vi';
+      const msg = (viText, enText) => (isVi ? viText : enText);
       if (!isPlainObject(payload) || payload.app !== 'KEßAI' || !isPlainObject(payload.data)) {
-        throw new Error('This is not a valid KEßAI backup file.');
+        throw new Error(msg('Đây không phải file sao lưu KEßAI hợp lệ.', 'This is not a valid KEßAI backup file.'));
       }
       if (payload.schemaVersion && (payload.schemaVersion < 1 || payload.schemaVersion > STORAGE_SCHEMA_VERSION)) {
-        throw new Error('This backup was created by an unsupported app version.');
+        throw new Error(msg('Bản sao lưu này được tạo bởi phiên bản app không được hỗ trợ.', 'This backup was created by an unsupported app version.'));
       }
       const data = payload.data;
       if (!Array.isArray(data.expenses) || !isValidMoneyMap(data.budgets) || !isValidMoneyMap(data.incomes)) {
-        throw new Error('Backup structure is incomplete or invalid.');
+        throw new Error(msg('Cấu trúc bản sao lưu không đầy đủ hoặc không hợp lệ.', 'Backup structure is incomplete or invalid.'));
       }
       const expenses = data.expenses.filter(isValidTransaction);
-      if (expenses.length !== data.expenses.length) throw new Error('Backup contains invalid transactions. Nothing was imported.');
-      if (data.lang && !['vi', 'en'].includes(data.lang)) throw new Error('Backup language value is invalid.');
+      if (expenses.length !== data.expenses.length) throw new Error(msg('Bản sao lưu có giao dịch không hợp lệ. Chưa nhập gì cả.', 'Backup contains invalid transactions. Nothing was imported.'));
+      if (data.lang && !['vi', 'en'].includes(data.lang)) throw new Error(msg('Giá trị ngôn ngữ trong bản sao lưu không hợp lệ.', 'Backup language value is invalid.'));
       return { lang: data.lang || appState.lang, expenses, budgets: sanitizeMoneyMap(data.budgets), incomes: sanitizeMoneyMap(data.incomes) };
     }
 
@@ -2213,6 +2243,20 @@
     // Update Language Toggle Pill Styling & Static Translations
     function applyStaticTranslations() {
       const dict = t();
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const v = dict[el.dataset.i18n];
+        if (typeof v === 'string') el.textContent = v;
+      });
+      document.querySelectorAll('[data-i18n-attr]').forEach((el) => {
+        el.dataset.i18nAttr.split(';').forEach((pair) => {
+          const [attr, key] = pair.split(':');
+          if (attr && typeof dict[key] === 'string') el.setAttribute(attr, dict[key]);
+        });
+      });
+      const zeroIncome = dict.zeroOfIncome;
+      ['cf-sub-spending', 'cf-sub-savings'].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = zeroIncome; });
+      const catBadgeEl = document.getElementById('cat-ranking-badge');
+      if (catBadgeEl) catBadgeEl.textContent = dict.catBadge(CATEGORY_KEYS.length);
       const btnVi = document.getElementById('lang-btn-vi');
       const btnEn = document.getElementById('lang-btn-en');
 
@@ -2559,9 +2603,9 @@
       document.getElementById('kpi4-count').textContent = `${counts.savings} ${dict.txUnit}`;
 
       // 2. 3-Segment Proportional Outflow Bar
-      document.getElementById('legend-outflow-cash').textContent = `Cash: ${cashShare}%`;
-      document.getElementById('legend-outflow-cashless').textContent = `Cashless: ${cashlessShare}%`;
-      document.getElementById('legend-outflow-savings').textContent = `Savings: ${savingsShare}%`;
+      document.getElementById('legend-outflow-cash').textContent = `${dict.legCash}: ${cashShare}%`;
+      document.getElementById('legend-outflow-cashless').textContent = `${dict.legCashless}: ${cashlessShare}%`;
+      document.getElementById('legend-outflow-savings').textContent = `${dict.legSavings}: ${savingsShare}%`;
 
       const barCash = document.getElementById('seg-bar-cash');
       const barCashless = document.getElementById('seg-bar-cashless');
@@ -2571,16 +2615,16 @@
         barCash.style.width = '34%';
         barCashless.style.width = '33%';
         barSavings.style.width = '33%';
-        barCash.textContent = 'CASH 0%';
-        barCashless.textContent = 'CASHLESS 0%';
-        barSavings.textContent = 'SAVINGS 0%';
+        barCash.textContent = `${dict.segCash} 0%`;
+        barCashless.textContent = `${dict.segCashless} 0%`;
+        barSavings.textContent = `${dict.segSavings} 0%`;
       } else {
         barCash.style.width = `${cashShare}%`;
         barCashless.style.width = `${cashlessShare}%`;
         barSavings.style.width = `${savingsShare}%`;
-        barCash.textContent = cashShare >= 14 ? `CASH ${cashShare}%` : '';
-        barCashless.textContent = cashlessShare >= 16 ? `CASHLESS ${cashlessShare}%` : '';
-        barSavings.textContent = savingsShare >= 16 ? `SAVINGS ${savingsShare}%` : '';
+        barCash.textContent = cashShare >= 14 ? `${dict.segCash} ${cashShare}%` : '';
+        barCashless.textContent = cashlessShare >= 16 ? `${dict.segCashless} ${cashlessShare}%` : '';
+        barSavings.textContent = savingsShare >= 16 ? `${dict.segSavings} ${savingsShare}%` : '';
       }
 
       // 3. Filter Pills & Transaction Ledger
@@ -3093,11 +3137,11 @@
       if (!isFullYear) {
         btnYtd.className = 'px-3 py-1.5 text-xs font-bold bg-e8-green text-e8-bg cursor-pointer';
         btnFull.className = 'px-3 py-1.5 text-xs font-bold bg-e8-bg text-e8-green hover:bg-e8-greenSoft cursor-pointer border-l-[1.5px] border-e8-green';
-        document.getElementById('ytd-badge').textContent = `YTD · T1–T${selMonthNum}/${yearStr}`;
+        document.getElementById('ytd-badge').textContent = t().ytdBadgeYtd(selMonthNum, yearStr);
       } else {
         btnFull.className = 'px-3 py-1.5 text-xs font-bold bg-e8-green text-e8-bg cursor-pointer border-l-[1.5px] border-e8-green';
         btnYtd.className = 'px-3 py-1.5 text-xs font-bold bg-e8-bg text-e8-green hover:bg-e8-greenSoft cursor-pointer';
-        document.getElementById('ytd-badge').textContent = `FULL YEAR · ${yearStr}`;
+        document.getElementById('ytd-badge').textContent = t().ytdBadgeFull(yearStr);
       }
 
       // Compute Metrics Across All 12 Months of Selected Year
@@ -3179,7 +3223,7 @@
           const hCash = (d.cash / maxBarOutflow) * 100;
           const hCashless = (d.cashless / maxBarOutflow) * 100;
           const hSavings = (d.savings / maxBarOutflow) * 100;
-          const tip = `${formatMonthLabel(d.ymKey)}: ${formatVND(d.outflow)} (Cash: ${formatVND(d.cash)}, Cashless: ${formatVND(d.cashless)}, Savings: ${formatVND(d.savings)})`;
+          const tip = `${formatMonthLabel(d.ymKey)}: ${formatVND(d.outflow)} ${t().tipBreakdown(formatVND(d.cash), formatVND(d.cashless), formatVND(d.savings))}`;
 
           if (d.outflow <= 0) {
             return `
