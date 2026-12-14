@@ -428,7 +428,7 @@
           </div>
         </div>
 
-        <!-- KPI 3: Cashless with Mini Breakdown (Transfer / QR / Card) -->
+        <!-- KPI 3: Cashless with Mini Breakdown (Transfer / QR / Debit / Credit) -->
         <div class="e8-card e8-shadow p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -439,19 +439,15 @@
               0 ₫
             </div>
           </div>
-          <!-- Mini Breakdown: Transfer / QR / Card -->
-          <div class="mt-3 pt-2.5 border-t border-e8-green/25 grid grid-cols-3 gap-1 text-[10px]">
+          <!-- Mini Breakdown: Transfer / QR / Debit, Credit -->
+          <div class="mt-3 pt-2.5 border-t border-e8-green/25 grid grid-cols-2 gap-1 text-[10px]">
             <div class="bg-e8-orangeSoft/60 border border-e8-green/40 px-1.5 py-1">
-              <div class="font-display-num text-e8-green/75" data-i18n="lblTransfer">TRANSFER</div>
+              <div class="font-display-num text-e8-green/75" data-i18n="lblTransfer">TRANSFER / QR / DEBIT CARD</div>
               <div id="kpi3-transfer" class="font-display-num text-e8-green truncate">0 ₫</div>
             </div>
             <div class="bg-e8-orangeSoft/60 border border-e8-green/40 px-1.5 py-1">
-              <div class="font-display-num text-e8-green/75">QR</div>
-              <div id="kpi3-qr" class="font-display-num text-e8-green truncate">0 ₫</div>
-            </div>
-            <div class="bg-e8-orangeSoft/60 border border-e8-green/40 px-1.5 py-1">
-              <div class="font-display-num text-e8-green/75" data-i18n="lblCard">CARD</div>
-              <div id="kpi3-card" class="font-display-num text-e8-green truncate">0 ₫</div>
+              <div class="font-display-num text-e8-green/75" data-i18n="lblCredit">CREDIT CARD</div>
+              <div id="kpi3-credit" class="font-display-num text-e8-green truncate">0 ₫</div>
             </div>
           </div>
         </div>
@@ -594,6 +590,16 @@
                 <!-- 1. Cash -->
                 <button
                   type="button"
+                  data-method="savings"
+                  onclick="selectMethodTag('savings')"
+                  class="tag-selector-btn w-full py-2 px-3 border-[1.5px] border-e8-green text-left text-xs flex items-center justify-between cursor-pointer"
+                >
+                  <span id="tag-btn-savings" class="font-bold">Savings · Gửi tiết kiệm</span>
+                </button>
+
+                <!-- 2. Cash -->
+                <button
+                  type="button"
                   data-method="cash"
                   onclick="selectMethodTag('cash')"
                   class="tag-selector-btn w-full py-2 px-3 border-[1.5px] border-e8-green text-left text-xs flex items-center justify-between cursor-pointer"
@@ -601,8 +607,8 @@
                   <span id="tag-btn-cash" class="font-bold">Cash · Tiền mặt</span>
                 </button>
 
-                <!-- 2-4. Cashless Sub-tags -->
-                <div class="grid grid-cols-3 gap-1.5">
+                <!-- 3-4. Cashless: Transfer / QR / Debit card, Credit card -->
+                <div class="grid grid-cols-2 gap-1.5">
                   <button
                     type="button"
                     data-method="transfer"
@@ -614,34 +620,15 @@
 
                   <button
                     type="button"
-                    data-method="qr"
-                    onclick="selectMethodTag('qr')"
+                    data-method="credit"
+                    onclick="selectMethodTag('credit')"
                     class="tag-selector-btn py-2 px-1.5 border-[1.5px] border-e8-green text-center flex flex-col items-center justify-center cursor-pointer"
                   >
-                    <span id="tag-btn-qr" class="font-bold text-xs">Quét QR</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    data-method="card"
-                    onclick="selectMethodTag('card')"
-                    class="tag-selector-btn py-2 px-1.5 border-[1.5px] border-e8-green text-center flex flex-col items-center justify-center cursor-pointer"
-                  >
-                    <span id="tag-btn-card" class="font-bold text-xs">Thẻ (Card)</span>
+                    <span id="tag-btn-credit" class="font-bold text-xs">Thẻ tín dụng</span>
                   </button>
                 </div>
-
-                <!-- 5. Savings -->
-                <button
-                  type="button"
-                  data-method="savings"
-                  onclick="selectMethodTag('savings')"
-                  class="tag-selector-btn w-full py-2 px-3 border-[1.5px] border-e8-green text-left text-xs flex items-center justify-between cursor-pointer"
-                >
-                  <span id="tag-btn-savings" class="font-bold">Savings · Gửi tiết kiệm</span>
-                </button>
               </div>
-              <input type="hidden" id="tx-method" value="qr" />
+              <input type="hidden" id="tx-method" value="transfer" />
             </div>
 
             <button
@@ -748,7 +735,7 @@
               Phân tích cơ cấu chi tiêu &amp; Cố vấn tiết kiệm (%)
             </h2>
             <p id="analytics-main-sub" class="text-xs sm:text-sm text-e8-green/75 mt-0.5">
-              Trực quan hóa tỷ trọng Cash, Cashless (Transfer, QR, Card), Savings và đề xuất phân bổ theo thu nhập.
+              Trực quan hóa tỷ trọng tiền mặt, không tiền mặt (chuyển khoản / QR / thẻ ghi nợ, thẻ tín dụng), tiết kiệm và đề xuất phân bổ theo thu nhập.
             </p>
           </div>
         </div>
@@ -1263,7 +1250,7 @@
         budgetBtn: 'Ngân sách',
         tabLedger: 'Sổ chi tiêu & Tiết kiệm',
         tabAnalytics: 'Phân tích đồ họa',
-        lblCash: 'TIỀN MẶT', lblTransfer: 'CHUYỂN KHOẢN', lblCard: 'THẺ', lblSavingsCaps: 'TIẾT KIỆM',
+        lblCash: 'TIỀN MẶT', lblTransfer: 'CHUYỂN KHOẢN / QR / THẺ GHI NỢ', lblCredit: 'THẺ TÍN DỤNG', lblSavingsCaps: 'TIẾT KIỆM',
         legCash: 'Tiền mặt', legCashless: 'Không tiền mặt', legSavings: 'Tiết kiệm',
         noRecordsBadge: 'CHƯA CÓ DỮ LIỆU', analyticsBadge: 'PHÂN TÍCH', advisorBadge: 'CỐ VẤN TIẾT KIỆM',
         catBadge: (n) => `${n} DANH MỤC`,
@@ -1302,9 +1289,8 @@
         labelCategory: 'Danh mục',
         labelMethod: 'Phân loại thanh toán & dòng tiền',
         tagCash: 'Tiền mặt',
-        tagTransfer: 'Chuyển khoản',
-        tagQr: 'Quét QR',
-        tagCard: 'Thẻ',
+        tagTransfer: 'Chuyển khoản / QR / thẻ ghi nợ',
+        tagCredit: 'Thẻ tín dụng',
         tagSavings: 'Gửi tiết kiệm',
         btnSaveTx: '+ Lưu giao dịch',
         btnUpdateTx: 'Cập nhật giao dịch',
@@ -1321,9 +1307,8 @@
           all: 'Tất cả',
           cash: 'Tiền mặt',
           cashless: 'Không tiền mặt',
-          transfer: 'Chuyển khoản',
-          qr: 'QR',
-          card: 'Thẻ',
+          transfer: 'Chuyển khoản / QR / thẻ ghi nợ',
+          credit: 'Thẻ tín dụng',
           savings: 'Tiết kiệm'
         },
         filterSummary: (shown, total, filterName) =>
@@ -1340,14 +1325,13 @@
         },
         methodBadges: {
           cash: 'TIỀN MẶT',
-          transfer: 'KHÔNG TIỀN MẶT · CHUYỂN KHOẢN',
-          qr: 'KHÔNG TIỀN MẶT · QR',
-          card: 'KHÔNG TIỀN MẶT · THẺ',
+          transfer: 'CHUYỂN KHOẢN / QR / THẺ GHI NỢ',
+          credit: 'THẺ TÍN DỤNG',
           savings: 'TIẾT KIỆM'
         },
         // Analytics & Savings Advisor
         analyticsTitle: 'Phân tích cơ cấu chi tiêu & Cố vấn tiết kiệm (%)',
-        analyticsSub: 'Trực quan hóa tỷ trọng tiền mặt, không tiền mặt (chuyển khoản, QR, thẻ), tiết kiệm và đề xuất phân bổ theo thu nhập.',
+        analyticsSub: 'Trực quan hóa tỷ trọng tiền mặt, không tiền mặt (chuyển khoản / QR / thẻ ghi nợ, thẻ tín dụng), tiết kiệm và đề xuất phân bổ theo thu nhập.',
         exportExcelBtn: 'XUẤT PHÂN TÍCH',
         advisorHeading: 'Thu nhập hàng tháng & Đề xuất gửi tiết kiệm',
         advisorSub: 'Nhập mức thu nhập thực nhận trong tháng để tính toán khoản dư khả dụng và 3 phương án tiết kiệm thông minh.',
@@ -1408,9 +1392,8 @@
         donutCenterTotal: 'TỔNG DÒNG TIỀN',
         donutLegends: {
           cash: 'Tiền mặt',
-          transfer: 'Không tiền mặt · Chuyển khoản',
-          qr: 'Không tiền mặt · QR',
-          card: 'Không tiền mặt · Thẻ',
+          transfer: 'Chuyển khoản / QR / thẻ ghi nợ',
+          credit: 'Thẻ tín dụng',
           savings: 'Tiền gửi tiết kiệm'
         },
         catRankingTitle: 'Xếp hạng % theo danh mục',
@@ -1476,7 +1459,7 @@
         budgetBtn: 'Budget',
         tabLedger: 'Expense & Savings Ledger',
         tabAnalytics: 'Visual Analytics',
-        lblCash: 'CASH', lblTransfer: 'TRANSFER', lblCard: 'CARD', lblSavingsCaps: 'SAVINGS',
+        lblCash: 'CASH', lblTransfer: 'TRANSFER / QR / DEBIT CARD', lblCredit: 'CREDIT CARD', lblSavingsCaps: 'SAVINGS',
         legCash: 'Cash', legCashless: 'Cashless', legSavings: 'Savings',
         noRecordsBadge: 'NO RECORDS', analyticsBadge: 'ANALYTICS', advisorBadge: 'SAVINGS ADVISOR',
         catBadge: (n) => `${n} CATEGORIES`,
@@ -1515,9 +1498,8 @@
         labelCategory: 'Category',
         labelMethod: 'Payment & Allocation Tag',
         tagCash: 'Cash',
-        tagTransfer: 'Transfer',
-        tagQr: 'QR Pay',
-        tagCard: 'Card',
+        tagTransfer: 'Transfer / QR / debit card',
+        tagCredit: 'Credit card',
         tagSavings: 'Savings Deposit',
         btnSaveTx: '+ Save Transaction',
         btnUpdateTx: 'Update Transaction',
@@ -1534,9 +1516,8 @@
           all: 'All',
           cash: 'Cash',
           cashless: 'Cashless',
-          transfer: 'Transfer',
-          qr: 'QR',
-          card: 'Card',
+          transfer: 'Transfer / QR / debit card',
+          credit: 'Credit card',
           savings: 'Savings'
         },
         filterSummary: (shown, total, filterName) =>
@@ -1553,14 +1534,13 @@
         },
         methodBadges: {
           cash: 'CASH',
-          transfer: 'CASHLESS · TRANSFER',
-          qr: 'CASHLESS · QR',
-          card: 'CASHLESS · CARD',
+          transfer: 'TRANSFER / QR / DEBIT CARD',
+          credit: 'CREDIT CARD',
           savings: 'SAVINGS'
         },
         // Analytics & Savings Advisor
         analyticsTitle: 'Expense Structure & Savings Advisor (%)',
-        analyticsSub: 'Visualize % shares across Cash, Cashless (Transfer, QR, Card), Savings, and income-based allocation targets.',
+        analyticsSub: 'Visualize % shares across Cash, Cashless (Transfer / QR / Debit card, Credit card), Savings, and income-based allocation targets.',
         exportExcelBtn: 'EXPORT ANALYTICS',
         advisorHeading: 'Monthly Income & Savings Advisor',
         advisorSub: 'Enter your monthly net income to compute available surplus and 3 tailored savings allocation plans.',
@@ -1621,9 +1601,8 @@
         donutCenterTotal: 'TOTAL OUTFLOW',
         donutLegends: {
           cash: 'Cash',
-          transfer: 'Cashless · Transfer',
-          qr: 'Cashless · QR',
-          card: 'Cashless · Card',
+          transfer: 'Transfer / QR / debit card',
+          credit: 'Credit card',
           savings: 'Savings Deposit'
         },
         catRankingTitle: 'Category % Ranking',
@@ -1869,12 +1848,19 @@
       return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
     }
 
+    function txMethod(tx) {
+      const m = (tx && tx.method) || 'cash';
+      if (m === 'qr') return 'transfer';
+      if (m === 'card') return 'credit';
+      return m;
+    }
+
     function isValidTransaction(tx) {
       if (!isPlainObject(tx)) return false;
       const amount = Number(tx.amount);
       return typeof tx.id === 'string' && tx.id.length > 0 &&
         isValidISODate(tx.date) && Number.isSafeInteger(amount) && amount > 0 &&
-        ['cash', 'transfer', 'qr', 'card', 'savings'].includes(tx.method || 'cash') &&
+        ['cash', 'transfer', 'qr', 'card', 'credit', 'savings'].includes(tx.method || 'cash') &&
         CATEGORY_KEYS.includes(tx.category);
     }
 
@@ -2132,7 +2118,7 @@
           amount: 920000,
           date: `${ym}-05`,
           category: 'shopping',
-          method: 'card'
+          method: 'credit'
         },
         {
           id: 'ks-' + Date.now() + '-4',
@@ -2141,7 +2127,7 @@
           amount: 145000,
           date: `${ym}-06`,
           category: 'food',
-          method: 'qr'
+          method: 'transfer'
         },
         {
           id: 'ks-' + Date.now() + '-5',
@@ -2168,7 +2154,7 @@
           amount: 460000,
           date: `${ym}-11`,
           category: 'food',
-          method: 'qr'
+          method: 'transfer'
         },
         {
           id: 'ks-' + Date.now() + '-8',
@@ -2186,7 +2172,7 @@
           amount: 550000,
           date: `${ym}-13`,
           category: 'health',
-          method: 'card'
+          method: 'credit'
         },
         {
           id: 'ks-' + Date.now() + '-10',
@@ -2296,8 +2282,7 @@
       document.getElementById('label-tx-method').innerHTML = `${dict.labelMethod} <span class="text-e8-orange">*</span>`;
       document.getElementById('tag-btn-cash').textContent = dict.tagCash;
       document.getElementById('tag-btn-transfer').textContent = dict.tagTransfer;
-      document.getElementById('tag-btn-qr').textContent = dict.tagQr;
-      document.getElementById('tag-btn-card').textContent = dict.tagCard;
+      document.getElementById('tag-btn-credit').textContent = dict.tagCredit;
       document.getElementById('tag-btn-savings').textContent = dict.tagSavings;
       document.getElementById('btn-submit-tx').textContent = isEditing ? dict.btnUpdateTx : dict.btnSaveTx;
 
@@ -2472,17 +2457,16 @@
       let totalSpending = 0;
       let cashTotal = 0;
       let transferTotal = 0;
-      let qrTotal = 0;
-      let cardTotal = 0;
+      let creditTotal = 0;
       let savingsTotal = 0;
 
-      const counts = { cash: 0, transfer: 0, qr: 0, card: 0, savings: 0 };
+      const counts = { cash: 0, transfer: 0, credit: 0, savings: 0 };
       const catTotals = {};
       CATEGORY_KEYS.forEach((k) => (catTotals[k] = 0));
 
       txList.forEach((tx) => {
         const amt = Number(tx.amount) || 0;
-        const m = tx.method || 'cash';
+        const m = txMethod(tx);
         if (m === 'savings') {
           savingsTotal += amt;
           counts.savings++;
@@ -2494,12 +2478,9 @@
           } else if (m === 'transfer') {
             transferTotal += amt;
             counts.transfer++;
-          } else if (m === 'qr') {
-            qrTotal += amt;
-            counts.qr++;
-          } else if (m === 'card') {
-            cardTotal += amt;
-            counts.card++;
+          } else if (m === 'credit') {
+            creditTotal += amt;
+            counts.credit++;
           }
         }
 
@@ -2511,15 +2492,14 @@
         catTotals[catKey] = (catTotals[catKey] || 0) + amt;
       });
 
-      const cashlessTotal = transferTotal + qrTotal + cardTotal;
+      const cashlessTotal = transferTotal + creditTotal;
       const totalOutflow = totalSpending + savingsTotal;
 
       return {
         totalSpending,
         cashTotal,
         transferTotal,
-        qrTotal,
-        cardTotal,
+        creditTotal,
         cashlessTotal,
         savingsTotal,
         totalOutflow,
@@ -2543,8 +2523,7 @@
         totalSpending,
         cashTotal,
         transferTotal,
-        qrTotal,
-        cardTotal,
+        creditTotal,
         cashlessTotal,
         savingsTotal,
         totalOutflow,
@@ -2590,8 +2569,7 @@
       document.getElementById('kpi3-amount').textContent = formatVND(cashlessTotal);
       document.getElementById('kpi3-share-badge').textContent = `${cashlessShare}%`;
       document.getElementById('kpi3-transfer').textContent = formatVND(transferTotal);
-      document.getElementById('kpi3-qr').textContent = formatVND(qrTotal);
-      document.getElementById('kpi3-card').textContent = formatVND(cardTotal);
+      document.getElementById('kpi3-credit').textContent = formatVND(creditTotal);
 
       document.getElementById('kpi4-amount').textContent = formatVND(savingsTotal);
       document.getElementById('kpi4-share-badge').textContent = `${savingsShare}%`;
@@ -2633,14 +2611,14 @@
     function renderFilterPills() {
       const dict = t();
       const container = document.getElementById('filter-pills-container');
-      const keys = ['all', 'cash', 'cashless', 'transfer', 'qr', 'card', 'savings'];
+      const keys = ['all', 'savings', 'cash', 'cashless', 'transfer', 'credit'];
 
       container.innerHTML = keys
         .map((k) => {
           const isActive = appState.filterTag === k;
           let cls = 'e8-btn px-3 py-1.5 text-xs ';
           if (isActive) {
-            cls += ['cashless', 'transfer', 'qr', 'card'].includes(k)
+            cls += ['cashless', 'transfer', 'credit'].includes(k)
               ? 'bg-e8-orange text-e8-bg'
               : 'bg-e8-green text-e8-bg';
           } else {
@@ -2662,9 +2640,9 @@
       const emptyEl = document.getElementById('ledger-empty');
 
       const filtered = monthTxs.filter((tx) => {
-        if (appState.filterTag === 'cash' && tx.method !== 'cash') return false;
-        if (appState.filterTag === 'cashless' && !['transfer', 'qr', 'card'].includes(tx.method)) return false;
-        if (['transfer', 'qr', 'card', 'savings'].includes(appState.filterTag) && tx.method !== appState.filterTag) {
+        if (appState.filterTag === 'cash' && txMethod(tx) !== 'cash') return false;
+        if (appState.filterTag === 'cashless' && !['transfer', 'credit'].includes(txMethod(tx))) return false;
+        if (['transfer', 'credit', 'savings'].includes(appState.filterTag) && txMethod(tx) !== appState.filterTag) {
           return false;
         }
         if (appState.filterCategory !== 'all' && tx.category !== appState.filterCategory) return false;
@@ -2698,8 +2676,8 @@
 
       rowsEl.innerHTML = filtered
         .map((tx) => {
-          const m = tx.method || 'cash';
-          const isCashless = ['transfer', 'qr', 'card'].includes(m);
+          const m = txMethod(tx);
+          const isCashless = ['transfer', 'credit'].includes(m);
           const isSavings = m === 'savings';
           const title = getTxDisplayTitle(tx);
           const catName = dict.categories[tx.category] || dict.categories.other;
@@ -2817,8 +2795,7 @@
         totalSpending,
         cashTotal,
         transferTotal,
-        qrTotal,
-        cardTotal,
+        creditTotal,
         cashlessTotal,
         savingsTotal,
         totalOutflow,
@@ -2842,8 +2819,7 @@
       const segments = [
         { key: 'cash', label: dict.donutLegends.cash, amount: cashTotal, color: '#3D5919' },
         { key: 'transfer', label: dict.donutLegends.transfer, amount: transferTotal, color: '#FF751F' },
-        { key: 'qr', label: dict.donutLegends.qr, amount: qrTotal, color: '#FF9E5E' },
-        { key: 'card', label: dict.donutLegends.card, amount: cardTotal, color: '#B84A07' },
+        { key: 'credit', label: dict.donutLegends.credit, amount: creditTotal, color: '#B84A07' },
         { key: 'savings', label: dict.donutLegends.savings, amount: savingsTotal, color: '#6E9932' }
       ];
       renderDonutSVG(segments, totalOutflow);
@@ -3339,7 +3315,7 @@
       const amount = parseDots(document.getElementById('tx-amount').value);
       const date = document.getElementById('tx-date').value;
       const category = document.getElementById('tx-category').value;
-      const method = document.getElementById('tx-method').value || 'qr';
+      const method = document.getElementById('tx-method').value || 'transfer';
 
       if (!titleInput) {
         showToast(dict.toastErrTitle);
@@ -3419,7 +3395,7 @@
       document.getElementById('tx-amount').value = formatDots(tx.amount);
       document.getElementById('tx-date').value = tx.date;
       document.getElementById('tx-category').value = tx.category;
-      selectMethodTag(tx.method, true);
+      selectMethodTag(txMethod(tx), true);
       document.getElementById('btn-cancel-edit').classList.remove('hidden');
 
       renderApp();
@@ -3509,7 +3485,7 @@
         const rawTitle = getTxDisplayTitle(tx);
         const title = (/^[=+\-@\t\r]/.test(rawTitle) ? "'" + rawTitle : rawTitle).replace(/"/g, '""');
         const cat = (dict.categories[tx.category] || '').replace(/"/g, '""');
-        const badge = dict.methodBadges[tx.method] || tx.method;
+        const badge = dict.methodBadges[txMethod(tx)] || txMethod(tx);
         return [tx.date, `"${title}"`, `"${cat}"`, `"${badge}"`, tx.amount].join(',');
       });
 
@@ -3540,8 +3516,7 @@
         totalSpending,
         cashTotal,
         transferTotal,
-        qrTotal,
-        cardTotal,
+        creditTotal,
         cashlessTotal,
         savingsTotal,
         totalOutflow,
@@ -3562,12 +3537,11 @@
             ['Thu nhập hàng tháng', income, income > 0 ? '100%' : 'Chưa thiết lập'],
             ['Ngân sách chi tiêu mục tiêu', budgetTarget, budgetTarget > 0 ? ((totalSpending / budgetTarget) * 100).toFixed(1) + '% đã dùng' : ''],
             ['Tổng chi tiêu thực tế', totalSpending, income > 0 ? ((totalSpending / income) * 100).toFixed(1) + '% thu nhập' : ''],
-            ['Tiền mặt (Cash)', cashTotal, `${counts.cash} giao dịch`],
-            ['Không tiền mặt (Cashless - Tổng)', cashlessTotal, cashlessRatio + ' chi tiêu'],
-            ['  • Chuyển khoản (Transfer)', transferTotal, `${counts.transfer} giao dịch`],
-            ['  • Quét mã QR (QR)', qrTotal, `${counts.qr} giao dịch`],
-            ['  • Thẻ (Card)', cardTotal, `${counts.card} giao dịch`],
-            ['Tiền gửi tiết kiệm (Savings)', savingsTotal, savingsRate + ' thu nhập'],
+            ['Tiền mặt', cashTotal, `${counts.cash} giao dịch`],
+            ['Không tiền mặt (tổng)', cashlessTotal, cashlessRatio + ' chi tiêu'],
+            ['  • Chuyển khoản / QR / thẻ ghi nợ', transferTotal, `${counts.transfer} giao dịch`],
+            ['  • Thẻ tín dụng', creditTotal, `${counts.credit} giao dịch`],
+            ['Tiền gửi tiết kiệm', savingsTotal, savingsRate + ' thu nhập'],
             ['Tổng dòng tiền (Chi tiêu + Tiết kiệm)', totalOutflow, '100%'],
             ['Khoản dư chưa phân bổ (Thu nhập - Chi tiêu - Tiết kiệm)', surplus, income > 0 ? '' : 'Cần nhập thu nhập']
           ]
@@ -3580,9 +3554,8 @@
             ['Total Actual Spending', totalSpending, income > 0 ? ((totalSpending / income) * 100).toFixed(1) + '% of income' : ''],
             ['Cash', cashTotal, `${counts.cash} transactions`],
             ['Cashless (Subtotal)', cashlessTotal, cashlessRatio + ' of spending'],
-            ['  • Transfer', transferTotal, `${counts.transfer} transactions`],
-            ['  • QR Pay', qrTotal, `${counts.qr} transactions`],
-            ['  • Card', cardTotal, `${counts.card} transactions`],
+            ['  • Transfer / QR / debit card', transferTotal, `${counts.transfer} transactions`],
+            ['  • Credit card', creditTotal, `${counts.credit} transactions`],
             ['Savings Deposit', savingsTotal, savingsRate + ' of income'],
             ['Total Outflow (Spending + Savings)', totalOutflow, '100%'],
             ['Unallocated Surplus (Income - Spending - Savings)', surplus, income > 0 ? '' : 'Set income to compute']
@@ -3645,7 +3618,7 @@
       const sheet4Rows = [
         sheet4Header,
         ...list.map((tx) => {
-          const m = tx.method || 'cash';
+          const m = txMethod(tx);
           const groupLabel =
             m === 'savings' ? 'Savings' : m === 'cash' ? 'Cash' : 'Cashless';
           return [
@@ -3760,7 +3733,7 @@
         if (e.target.value === 'savings_deposit') {
           selectMethodTag('savings', true);
         } else if (document.getElementById('tx-method').value === 'savings') {
-          selectMethodTag('qr', true);
+          selectMethodTag('transfer', true);
         }
       });
 
@@ -3832,7 +3805,7 @@
       document.documentElement.lang = appState.lang;
       document.getElementById('month-picker').value = appState.selectedMonth;
       syncFormDefaultDate();
-      selectMethodTag('qr', true);
+      selectMethodTag('transfer', true);
       bindAppEvents();
       renderApp();
     });
