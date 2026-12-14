@@ -221,7 +221,7 @@
       <div class="flex items-center gap-3.5">
         <button type="button" onclick="resetToDefaultMonth()" class="flex items-center gap-3.5 text-left group cursor-pointer focus:outline-none">
           <!-- Primary Logo (KEßAI.png) -->
-          <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 border-[1.5px] border-e8-green shadow-[2px_2px_0px_#3D5919]">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 border-[1.5px] border-e8-green">
             <img src="icon-192.png" width="56" height="56" alt="KEßAI Logo" class="w-full h-full block" decoding="async" />
           </div>
 
@@ -242,12 +242,12 @@
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         
         <!-- Live Language Switcher [ VI | EN ] -->
-        <div class="inline-flex border-[1.5px] border-e8-green bg-e8-bg" role="group" aria-label="Language switcher" data-i18n-attr="aria-label:ariaLang">
+        <div class="inline-flex items-stretch h-10 border-[1.5px] border-e8-green bg-e8-bg" role="group" aria-label="Language switcher" data-i18n-attr="aria-label:ariaLang">
           <button
             type="button"
             id="lang-btn-vi"
             onclick="setLanguage('vi')"
-            class="font-display-num px-3 py-1.5 text-xs tracking-wider bg-e8-green text-e8-bg cursor-pointer"
+            class="font-display-num w-11 flex items-center justify-center text-sm tracking-wider bg-e8-green text-e8-bg cursor-pointer"
           >
             VI
           </button>
@@ -255,7 +255,7 @@
             type="button"
             id="lang-btn-en"
             onclick="setLanguage('en')"
-            class="font-display-num px-3 py-1.5 text-xs tracking-wider bg-e8-bg text-e8-green hover:bg-e8-greenSoft cursor-pointer border-l-[1.5px] border-e8-green"
+            class="font-display-num w-11 flex items-center justify-center text-sm tracking-wider bg-e8-bg text-e8-green hover:bg-e8-greenSoft cursor-pointer border-l-[1.5px] border-e8-green"
           >
             EN
           </button>
@@ -263,11 +263,11 @@
 
         <!-- Custom Localized Month Selector (◀ | ■ THÁNG 12 / 2026 | ▶) -->
         <div class="relative" id="month-picker-wrapper">
-          <div class="inline-flex items-stretch border-[1.5px] border-e8-green bg-e8-bg">
+          <div class="inline-flex items-stretch h-10 border-[1.5px] border-e8-green bg-e8-bg">
             <button
               type="button"
               onclick="shiftSelectedMonth(-1)"
-              class="px-2.5 py-1.5 hover:bg-e8-greenSoft text-e8-green transition-colors cursor-pointer flex items-center justify-center"
+              class="w-10 hover:bg-e8-greenSoft text-e8-green transition-colors cursor-pointer flex items-center justify-center"
               aria-label="Previous month" data-i18n-attr="aria-label:ariaPrevMonth"
             >
               <span class="font-display-num text-[10px]">◀</span>
@@ -278,13 +278,13 @@
             <button
               type="button"
               onclick="toggleMonthDropdown()"
-              class="flex items-center justify-center hover:bg-e8-greenSoft/70 px-3.5 py-1.5 cursor-pointer transition-colors"
+              class="flex items-center justify-center hover:bg-e8-greenSoft/70 px-3.5 cursor-pointer transition-colors"
               aria-haspopup="true"
               aria-expanded="false"
               id="month-picker-trigger"
             >
               <span class="w-2 h-2 bg-e8-orange inline-block mr-2.5 shrink-0"></span>
-              <span id="month-display-text" class="text-xs sm:text-sm font-bold uppercase tracking-wider text-e8-green whitespace-nowrap">
+              <span id="month-display-text" class="text-sm font-bold uppercase tracking-wider text-e8-green whitespace-nowrap">
                 THÁNG 12 / 2026
               </span>
             </button>
@@ -294,7 +294,7 @@
             <button
               type="button"
               onclick="shiftSelectedMonth(1)"
-              class="px-2.5 py-1.5 hover:bg-e8-greenSoft text-e8-green transition-colors cursor-pointer flex items-center justify-center"
+              class="w-10 hover:bg-e8-greenSoft text-e8-green transition-colors cursor-pointer flex items-center justify-center"
               aria-label="Next month" data-i18n-attr="aria-label:ariaNextMonth"
             >
               <span class="font-display-num text-[10px]">▶</span>
@@ -336,7 +336,7 @@
         <button
           type="button"
           onclick="openBudgetModal()"
-          class="e8-btn e8-btn-primary px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5"
+          class="e8-btn e8-btn-primary h-10 px-4 text-sm flex items-center justify-center gap-1.5"
         >
           <span id="btn-budget-label">Ngân sách</span>
           <span class="text-e8-orange">✎</span>
@@ -2241,13 +2241,11 @@
       const btnVi = document.getElementById('lang-btn-vi');
       const btnEn = document.getElementById('lang-btn-en');
 
-      if (appState.lang === 'vi') {
-        btnVi.className = 'font-display-num px-3 py-1.5 text-xs tracking-wider bg-e8-green text-e8-bg cursor-pointer';
-        btnEn.className = 'font-display-num px-3 py-1.5 text-xs tracking-wider bg-e8-bg text-e8-green hover:bg-e8-greenSoft cursor-pointer';
-      } else {
-        btnEn.className = 'font-display-num px-3 py-1.5 text-xs tracking-wider bg-e8-green text-e8-bg cursor-pointer';
-        btnVi.className = 'font-display-num px-3 py-1.5 text-xs tracking-wider bg-e8-bg text-e8-green hover:bg-e8-greenSoft cursor-pointer';
-      }
+      const langBase = 'font-display-num w-11 flex items-center justify-center text-sm tracking-wider cursor-pointer';
+      const langOn = langBase + ' bg-e8-green text-e8-bg';
+      const langOff = langBase + ' bg-e8-bg text-e8-green hover:bg-e8-greenSoft';
+      btnVi.className = appState.lang === 'vi' ? langOn : langOff;
+      btnEn.className = (appState.lang === 'en' ? langOn : langOff) + ' border-l-[1.5px] border-e8-green';
 
       document.getElementById('header-subtitle').textContent = dict.headerSubtitle;
       document.getElementById('month-display-text').textContent = formatMonthLabel(appState.selectedMonth);
